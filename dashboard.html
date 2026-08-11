@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart HR Recruitment & Recommendation System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Poster Preview Style */
+        .poster-paper {
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+            border: 6px solid #1e293b;
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 580px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        @media print {
+            @page { 
+                size: landscape; 
+                margin: 6mm; 
+            }
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; padding: 0 !important; }
+            .print-area { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+            
+            .overflow-x-auto { 
+                overflow: visible !important; 
+                width: 100% !important; 
+            }
+            
+            table { 
+                width: 100% !important; 
+                table-layout: auto !important; 
+            }
+
+            th, td { 
+                font-size: 9.5px !important; 
+                padding: 4px 4px !important; 
+                word-wrap: break-word !important;
+            }
+
+            #page4_Summary table th,
+            #page4_Summary table td {
+                white-space: normal !important;
+                min-width: 0 !important;
+            }
+
+            /* ซ่อนส่วนที่ไม่ต้องการพิมพ์เฉพาะหน้า 5 */
+            #page5_Certificate .no-print-poster {
+                display: none !important;
+            }
+            #page5_Certificate .poster-paper {
+                border: none !important;
+                box-shadow: none !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                padding: 2cm !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+        <!-- Header Navigation -->
+        <header class="bg-indigo-900 text-white shadow-md no-print">
+            <div class="max-w-[96%] mx-auto px-4 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                <!-- Title Section -->
+                <div class="flex items-center space-x-3 shrink-0">
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-wide">Smart HR Recruitment & Recommendation System</h1>
+                        <p class="text-xs text-indigo-200">ระบบอัจฉริยะเพื่อสนับสนุนการสรรหาและบริหารทรัพยากรบุคคล</p>
+                    </div>
+                </div>
+                
+                <!-- Right Actions: 5 Main Workflow Tabs + Logout Button -->
+                <div class="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto xl:flex-1 xl:justify-end">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 w-full xl:max-w-6xl">
+                        <button id="btnPage1" onclick="switchMainPage(1)" class="w-full h-11 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 bg-indigo-700 text-white shadow flex items-center justify-center gap-2 whitespace-nowrap min-w-0">
+                            <i class="fa-solid fa-paper-plane shrink-0 text-xs sm:text-sm"></i>
+                            <span>1. คัดเลือก & ประกาศนัด</span>
+                        </button>
+
+                        <button id="btnPage2" onclick="switchMainPage(2)" class="w-full h-11 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 bg-indigo-950 text-indigo-200 hover:bg-indigo-800 hover:text-white flex items-center justify-center gap-2 whitespace-nowrap min-w-0">
+                            <i class="fa-solid fa-pen-to-square shrink-0 text-xs sm:text-sm"></i>
+                            <span>2. สัมภาษณ์ & ให้คะแนน</span>
+                        </button>
+
+                        <button id="btnPage3" onclick="switchMainPage(3)" class="w-full h-11 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 bg-indigo-950 text-indigo-200 hover:bg-indigo-800 hover:text-white flex items-center justify-center gap-2 whitespace-nowrap min-w-0">
+                            <i class="fa-solid fa-user-check shrink-0 text-xs sm:text-sm"></i>
+                            <span>3. ประเมินทดลองงาน</span>
+                        </button>
+
+                        <button id="btnPage4" onclick="switchMainPage(4)" class="w-full h-11 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 bg-indigo-950 text-indigo-200 hover:bg-indigo-800 hover:text-white flex items-center justify-center gap-2 whitespace-nowrap min-w-0">
+                            <i class="fa-solid fa-chart-column shrink-0 text-xs sm:text-sm"></i>
+                            <span>4. สรุปรายงานภาพรวม</span>
+                        </button>
+
+                        <!-- เมนูที่ 5 -->
+                        <button id="btnPage5" onclick="switchMainPage(5)" class="w-full h-11 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 bg-indigo-950 text-indigo-200 hover:bg-indigo-800 hover:text-white flex items-center justify-center gap-2 whitespace-nowrap min-w-0">
+                            <i class="fa-solid fa-file-contract shrink-0 text-xs sm:text-sm"></i>
+                            <span>5. สร้างประกาศรับสมัคร</span>
+                        </button>
+                    </div>
+
+                    <!-- ปุ่มออกจากระบบ (Logout) -->
+                    <button type="button" onclick="logoutHR()" class="h-11 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow shrink-0 w-full xl:w-auto whitespace-nowrap">
+                        <i class="fa-solid fa-right-from-bracket shrink-0"></i>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+    <main class="max-w-[96%] mx-auto px-4 py-6">
+
+        <!-- =================================================================== -->
+        <!-- 📄 หน้าที่ 1: คัดเลือก & ประกาศนัดสัมภาษณ์อัตโนมัติ -->
+        <!-- =================================================================== -->
+        <div id="page1_Scheduling" class="block space-y-6">
+            <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-xs text-indigo-900 flex items-center justify-between no-print">
+                <div class="flex items-center gap-3 font-semibold">
+                    <i class="fa-solid fa-bell text-indigo-600 text-xl animate-bounce"></i>
+                    <div>
+                        <p class="font-bold text-sm">📢 ระบบประกาศนัดหมายอัตโนมัติ (Auto Notification)</p>
+                        <p class="text-slate-600 font-normal">เมื่อบันทึกวัน-เวลาสัมภาษณ์ ระบบจะส่งข้อความแจ้งเตือนผู้สมัครทาง LINE OA โดยอัตโนมัติทันที</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar Page 1 -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between no-print">
+                <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto items-center">
+                    <div class="w-full md:w-64">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                            <i class="fa-solid fa-briefcase text-indigo-600 mr-1"></i> กรองตามตำแหน่งงาน
+                        </label>
+                        <select id="p1PosFilter" onchange="loadPage1Candidates()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="ALL">-- ทุกตำแหน่งงาน --</option>
+                        </select>
+                    </div>
+
+                    <div class="w-full md:w-64">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                            <i class="fa-solid fa-filter text-indigo-600 mr-1"></i> สถานะผู้สมัคร
+                        </label>
+                        <select id="p1StatusFilter" onchange="filterPage1Candidates()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="ALL">-- ทุกสถานะ --</option>
+                            <option value="รอเรียกสัมภาษณ์" selected>⏳ รอเรียกสัมภาษณ์</option>
+                            <option value="ตัวสำรอง">🟣 ตัวสำรอง</option>
+                            <option value="ส่งนัดหมายสัมภาษณ์แล้ว">📩 แจ้งนัดสัมภาษณ์แล้ว</option>
+                            <option value="ไม่ผ่านการคัดเลือก">🔴 ไม่ผ่านการคัดเลือก</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <div id="p1CandidateCount" class="text-xs font-semibold px-3 py-2 bg-indigo-50 text-indigo-700 rounded-lg border border-indigo-100 shrink-0">
+                        จำนวนผู้สมัคร: 0 คน
+                    </div>
+                    <button type="button" onclick="printInterviewList()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-print"></i> พิมพ์รายชื่อผู้มีสิทธิ์สัมภาษณ์
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-indigo-600"></i> รายชื่อผู้สมัครรับการคัดเลือก
+                    </h2>
+                    
+                    <div class="overflow-x-auto overflow-y-auto max-h-[500px] border border-slate-200 rounded-lg custom-scrollbar">
+                        <table class="w-full min-w-[800px] text-left border-collapse text-sm">
+                            <thead class="sticky top-0 bg-slate-100 z-10">
+                                <tr class="text-slate-600 text-xs uppercase border-b border-slate-200">
+                                    <th class="p-3 whitespace-nowrap">ชื่อ-นามสกุล</th>
+                                    <th class="p-3 whitespace-nowrap">ตำแหน่งที่สมัคร</th>
+                                    <th class="p-3 text-center whitespace-nowrap">AI Match</th>
+                                    <th class="p-3 whitespace-nowrap text-center">ข้อมูล AI & เอกสาร</th>
+                                    <th class="p-3 whitespace-nowrap">สถานะประกาศ</th>
+                                    <th class="p-3 text-center whitespace-nowrap">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p1CandidateTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-indigo-100 sticky top-6">
+                        <h3 class="font-bold text-lg text-slate-800 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-plus text-indigo-600"></i> ฟอร์มนัดหมาย & ประกาศวันสัมภาษณ์
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4 pb-2 border-b border-slate-100">เลือกผู้สมัครทางซ้ายเพื่อทำการนัดหมายและส่งการแจ้งเตือน</p>
+
+                        <form id="scheduleForm" onsubmit="saveAndAnnounceSchedule(event)" class="space-y-4">
+                            <input type="hidden" id="p1SelectedCandidateId">
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ผู้สมัครที่เลือก</label>
+                                <input type="text" id="p1SelectedCandidateName" readonly placeholder="👈 กรุณาเลือกผู้สมัครจากตารางทางซ้าย" class="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm font-semibold text-slate-700">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">วันที่นัดสัมภาษณ์ <span class="text-red-500">*</span></label>
+                                    <input type="date" id="inputInterviewDate" required class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">เวลานัดหมาย <span class="text-red-500">*</span></label>
+                                    <input type="time" id="inputInterviewTime" required class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">รูปแบบ / สถานที่ / ลิงก์สัมภาษณ์</label>
+                                <input type="text" id="inputInterviewLocation" placeholder="เช่น ห้องประชุม A / ลิงก์ MS Teams, Zoom" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อผู้คัดเลือก</label>
+                                <input type="text" id="inputInterviewerNames" placeholder="เช่น คุณสมชาย (HR), คุณวิชัย (Manager)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ข้อความแนบส่งผู้สมัคร</label>
+                                <textarea id="inputScheduleNotes" rows="3" placeholder="ระบุสิ่งที่ต้องเตรียมมา เช่น สไลด์นำเสนอ หรือ พอร์ตโฟลิโอ..." class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
+                            </div>
+
+                            <button type="submit" id="btnSaveSchedule" disabled class="w-full bg-slate-300 text-slate-500 font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-not-allowed">
+                                <i class="fa-solid fa-paper-plane"></i> บันทึก & ประกาศแจ้งเตือนผู้สมัครอัตโนมัติ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- 📄 หน้าที่ 2: ขั้นตอนการสัมภาษณ์, ประเมินให้คะแนน & ประกาศผลสัมภาษณ์ -->
+        <!-- =================================================================== -->
+        <div id="page2_Evaluation" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between no-print">
+                <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto items-center">
+                    <div class="w-full md:w-64">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                            <i class="fa-solid fa-briefcase text-indigo-600 mr-1"></i> ตำแหน่งงาน
+                        </label>
+                        <select id="p2PosFilter" onchange="loadPage2Candidates()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="ALL">-- ทุกตำแหน่งงาน --</option>
+                        </select>
+                    </div>
+
+                    <div class="w-full md:w-48">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                            <i class="fa-solid fa-magnifying-glass text-indigo-600 mr-1"></i> ค้นหาผู้สมัคร
+                        </label>
+                        <input type="text" id="p2SearchCandidateId" oninput="filterPage2SelectOptions()" placeholder="รหัส หรือ ชื่อผู้สมัคร" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div class="w-full md:w-80">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                            <i class="fa-solid fa-user-check text-indigo-600 mr-1"></i> เลือกผู้สมัคร (เฉพาะผู้นัดสัมภาษณ์)
+                        </label>
+                        <select id="p2CandidateSelect" onchange="loadPage2CandidateDetail()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="">-- กำลังโหลดข้อมูล... --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex justify-between items-start border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 id="p2CandName" class="text-2xl font-bold text-slate-800">กรุณาเลือกผู้สมัคร</h2>
+                                <p id="p2CandPosition" class="text-indigo-600 font-semibold text-sm mt-0.5">-</p>
+                                <p class="text-xs text-amber-600 font-bold mt-1">รหัสพนักงาน: <span id="p2CandEmpId">(สร้างหลังประเมินทดลองงานเสร็จสิ้น)</span></p>
+                            </div>
+                            <span id="p2CandStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">-</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs text-slate-700">
+                            <div><i class="fa-solid fa-phone text-indigo-600 mr-1"></i> <strong>เบอร์โทร:</strong> <span id="p2CandPhone">-</span></div>
+                            <div><i class="fa-solid fa-envelope text-indigo-600 mr-1"></i> <strong>อีเมล:</strong> <span id="p2CandEmail">-</span></div>
+                            <div><i class="fa-solid fa-briefcase text-indigo-600 mr-1"></i> <strong>ประสบการณ์:</strong> <span id="p2CandExp">-</span></div>
+                        </div>
+
+                        <div id="p2DocLinks" class="flex flex-wrap gap-2 pt-1">
+                            <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                                <i class="fa-solid fa-file-pdf"></i> ไม่มี Resume
+                            </span>
+                            <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                                <i class="fa-solid fa-briefcase"></i> ไม่มี Portfolio
+                            </span>
+                        </div>
+
+                        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-xs text-indigo-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-brain text-indigo-600"></i> ผลการวิเคราะห์ผู้สมัคร (AI Analysis & Recommendations)
+                                </h4>
+                                <span id="p2CandMatchScore" class="bg-indigo-600 text-white font-extrabold px-2.5 py-0.5 rounded-full text-xs">AI Match: -%</span>
+                            </div>
+                            <div class="text-xs text-slate-700 space-y-1.5 pt-1">
+                                <p><strong>🔍 การวิเคราะห์ความเหมาะสม:</strong> <span id="p2CandFitAnalysis" class="text-slate-600 font-normal">-</span></p>
+                                <p><strong>💡 ตำแหน่งที่แนะนำเพิ่มเติม:</strong> <span id="p2CandRecPos" class="text-emerald-700 font-semibold">-</span></p>
+                            </div>
+                        </div>
+
+                        <div id="p2ScheduleBanner" class="p-3 bg-amber-50 border border-amber-100 rounded-lg text-xs text-amber-900 space-y-1">
+                            <p class="font-bold"><i class="fa-solid fa-clock text-amber-600 mr-1"></i> กำหนดการสัมภาษณ์: <span id="p2ScheduleText" class="font-normal">-</span></p>
+                            <p class="font-bold"><i class="fa-solid fa-briefcase text-amber-600 mr-1"></i> วันเริ่มงานทดลองงาน: <span id="p2ReportingDateText" class="font-semibold text-green-700">-</span></p>
+                        </div>
+
+                        <div class="bg-indigo-900 text-white p-4 rounded-xl shadow-sm relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div>
+                                <h4 class="font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-paper-plane text-indigo-300"></i> ประกาศผลการสัมภาษณ์ผ่าน LINE OA
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-users text-indigo-600"></i> ผลการสัมภาษณ์จากกรรมการ (<span id="p2EvalCountText">0</span>/3 ท่าน)
+                                </h3>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400">คะแนนสัมภาษณ์เฉลี่ย</span>
+                                <p id="p2AvgInterviewScore" class="text-2xl font-extrabold text-indigo-600">- / 100</p>
+                            </div>
+                        </div>
+
+                        <div id="p2EvaluatorsFeedList" class="space-y-3">
+                            <p class="text-slate-400 text-xs text-center py-4">ยังไม่มีการลงคะแนนสัมภาษณ์</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-indigo-100 sticky top-6">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-pen-to-square text-indigo-600"></i> กรรมการบันทึกคะแนนสัมภาษณ์
+                            </h3>
+                            <span id="p2LimitBadge" class="text-xs px-2.5 py-0.5 rounded font-bold bg-amber-100 text-amber-800">1 - 3 ท่าน</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4 pb-2 border-b border-slate-100">บันทึกคะแนนประเมินรายบุคคล (1-3 ท่านต่อผู้สมัคร 1 คน)</p>
+
+                        <div id="p2LockedNotice" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-xs font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-lock text-red-600 text-base"></i>
+                            <span id="p2LockedNoticeMsg">ผู้สมัครคนนี้ได้รับการประกาศผลสัมภาษณ์แล้ว ระบบทำการล็อกฟอร์มไม่สามารถประเมินเพิ่มได้</span>
+                        </div>
+
+                        <form id="evaluationForm" onsubmit="saveCandidateEvaluation(event)" class="space-y-4">
+                            <fieldset id="p2EvaluationFieldSet" class="space-y-4">
+                                <div id="evalFormFieldsContainer" class="space-y-4">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อผู้ประเมิน <span class="text-red-500">*</span></label>
+                                            <input type="text" id="p2EvaluatorName" required placeholder="เช่น คุณสมชาย" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-600 mb-1">ตำแหน่งกรรมการ</label>
+                                            <select id="p2EvaluatorRole" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400">
+                                                <option value="HR Manager/Staff">👥 HR Manager/Staff</option>
+                                                <option value="Hiring Manager">👔 Hiring Manager</option>
+                                                <option value="Technical Lead">💻 Technical Lead</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                        <h4 class="font-bold text-xs text-indigo-900 flex items-center justify-between border-b border-slate-200 pb-2">
+                                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-list-check text-indigo-600"></i> ตัวชี้วัดประเมินผลสัมภาษณ์ (KPI)</span>
+                                            <span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-bold">กดเพื่อเปิด Popup เลือกคะแนน</span>
+                                        </h4>
+
+                                        <!-- KPI 1 -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label class="text-xs font-bold text-slate-700">1. ความรู้ความสามารถตรงสายงาน (30%)</label>
+                                                <span id="txtScore1" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                            </div>
+                                            <div onclick="openKpiModal('scoreJobKnowledge')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                                <span id="display_scoreJobKnowledge" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                                <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                            </div>
+                                            <input type="hidden" id="scoreJobKnowledge" value="0">
+                                        </div>
+
+                                        <!-- KPI 2 -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label class="text-xs font-bold text-slate-700">2. การคิดวิเคราะห์และแก้ปัญหา (25%)</label>
+                                                <span id="txtScore2" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                            </div>
+                                            <div onclick="openKpiModal('scoreProblemSolving')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                                <span id="display_scoreProblemSolving" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                                <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                            </div>
+                                            <input type="hidden" id="scoreProblemSolving" value="0">
+                                        </div>
+
+                                        <!-- KPI 3 -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label class="text-xs font-bold text-slate-700">3. การสื่อสารและมนุษยสัมพันธ์ (15%)</label>
+                                                <span id="txtScore3" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                            </div>
+                                            <div onclick="openKpiModal('scoreCommunication')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                                <span id="display_scoreCommunication" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                                <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                            </div>
+                                            <input type="hidden" id="scoreCommunication" value="0">
+                                        </div>
+
+                                        <!-- KPI 4 -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label class="text-xs font-bold text-slate-700">4. ทัศนคติและเป้าหมายองค์กร (15%)</label>
+                                                <span id="txtScore4" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                            </div>
+                                            <div onclick="openKpiModal('scoreCultureFit')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                                <span id="display_scoreCultureFit" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                                <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                            </div>
+                                            <input type="hidden" id="scoreCultureFit" value="0">
+                                        </div>
+
+                                        <!-- KPI 5 -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label class="text-xs font-bold text-slate-700">5. ความยืดหยุ่นและการปรับตัว (15%)</label>
+                                                <span id="txtScore5" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                            </div>
+                                            <div onclick="openKpiModal('scoreAdaptability')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                                <span id="display_scoreAdaptability" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                                <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                            </div>
+                                            <input type="hidden" id="scoreAdaptability" value="0">
+                                        </div>
+
+                                        <div class="p-3 bg-indigo-100 rounded-lg border border-indigo-200 flex justify-between items-center mt-3">
+                                            <span class="text-xs font-bold text-indigo-950">คะแนนประเมินรวม (Weighted Total)</span>
+                                            <span id="lblCalculatedTotalScore" class="text-sm font-extrabold text-indigo-700">0.0 / 100</span>
+                                        </div>
+                                        <input type="hidden" id="p2Score" value="0">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 mb-1">บันทึกความคิดเห็น/จุดเด่น-จุดด้อย</label>
+                                        <textarea id="p2Notes" rows="3" placeholder="ระบุทัศนคติ ความสามารถ หรือข้อเสนอแนะ..." class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400"></textarea>
+                                    </div>
+
+                                    <div id="announceImmediatelyOption" class="p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
+                                        <label class="flex items-center gap-2 cursor-pointer">
+                                            <input type="checkbox" id="chkAnnounceNow" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 disabled:opacity-50">
+                                            <span class="text-xs font-bold text-indigo-900">ประกาศผลเลยทันทีหลังบันทึก (ปิดรับผู้ประเมินท่านอื่น)</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button type="submit" id="btnSaveEval" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-plus-circle"></i> บันทึกผลประเมิน
+                                </button>
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- 📄 หน้าที่ 3: ประเมินการทดลองงาน (Probation Evaluation) -->
+        <!-- =================================================================== -->
+        <div id="page3_Probation" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between no-print">
+                <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto items-center">
+                    <div class="w-full md:w-64">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                            <i class="fa-solid fa-briefcase text-indigo-600 mr-1"></i> ตำแหน่งงาน
+                        </label>
+                        <select id="p3ProbPosFilter" onchange="loadPage3ProbationCandidates()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="ALL">-- ทุกตำแหน่งงาน --</option>
+                        </select>
+                    </div>
+
+                    <div class="w-full md:w-80">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">
+                            <i class="fa-solid fa-user-check text-indigo-600 mr-1"></i> เลือกพนักงานทดลองงาน
+                        </label>
+                        <select id="p3ProbCandidateSelect" onchange="loadPage3ProbationCandidateDetail()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="">-- กำลังโหลดข้อมูล... --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex justify-between items-start border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 id="p3ProbCandName" class="text-2xl font-bold text-slate-800">กรุณาเลือกพนักงานทดลองงาน</h2>
+                                <p id="p3ProbCandPosition" class="text-indigo-600 font-semibold text-sm mt-0.5">-</p>
+                                <p class="text-xs text-slate-500 font-bold mt-1">รหัสพนักงาน: <span id="p3ProbCandEmpId" class="text-indigo-600">(รอออกรหัสหลังประเมินผ่าน)</span></p>
+                            </div>
+                            <span id="p3ProbCandStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">ทดลองงาน</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs text-slate-700">
+                            <div><i class="fa-solid fa-phone text-indigo-600 mr-1"></i> <strong>เบอร์โทร:</strong> <span id="p3ProbCandPhone">-</span></div>
+                            <div><i class="fa-solid fa-envelope text-indigo-600 mr-1"></i> <strong>อีเมล:</strong> <span id="p3ProbCandEmail">-</span></div>
+                            <div><i class="fa-solid fa-briefcase text-indigo-600 mr-1"></i> <strong>ประสบการณ์:</strong> <span id="p3ProbCandExp">-</span></div>
+                            <div><i class="fa-solid fa-wallet text-emerald-600 mr-1"></i> <strong>เงินเดือนทดลองงาน/บรรจุ:</strong> <span id="p3ProbSalaryDisplay" class="text-emerald-700 font-bold">-</span></div>
+                        </div>
+
+                        <div id="p3ProbDocLinks" class="flex flex-wrap gap-2 pt-1">
+                            <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                                <i class="fa-solid fa-file-pdf"></i> ไม่มี Resume
+                            </span>
+                            <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                                <i class="fa-solid fa-briefcase"></i> ไม่มี Portfolio
+                            </span>
+                        </div>
+
+                        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-xs text-indigo-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-square-poll-vertical text-indigo-600"></i> สรุปผลการประเมินสัมภาษณ์ที่ผ่านมา
+                                </h4>
+                                <span id="p3ProbInterviewScore" class="bg-indigo-600 text-white font-extrabold px-2.5 py-0.5 rounded-full text-xs">คะแนนสัมภาษณ์: - / 100</span>
+                            </div>
+                            <p class="text-xs text-slate-600 pt-1"><strong>📅 วันเริ่มทดลองงาน:</strong> <span id="p3ProbReportingDate" class="text-green-700 font-bold">-</span></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> ประวัติการประเมิน
+                        </h3>
+                        <div id="p3ProbEvaluatorsFeedList" class="space-y-3">
+                            <p class="text-slate-400 text-xs text-center py-4">ยังไม่มีข้อมูล</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-indigo-100 sticky top-6">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-indigo-600"></i> บันทึกผลประเมินการทดลองงาน
+                            </h3>
+                            <span class="text-xs px-2.5 py-0.5 rounded font-bold bg-indigo-100 text-indigo-800">Probation Score</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4 pb-2 border-b border-slate-100">เกณฑ์: คะแนน > 65 ผ่านเป็น **พนักงานประจำ** (ออกรหัสพนักงานทันที) | คะแนน ≤ 65 ไม่ผ่าน</p>
+
+                        <form id="probationForm" onsubmit="saveProbationEvaluation(event)" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อผู้ประเมิน <span class="text-red-500">*</span></label>
+                                    <input type="text" id="p3ProbEvaluatorName" required placeholder="เช่น คุณสมศักดิ์" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">ตำแหน่งผู้ประเมิน</label>
+                                    <select id="p3ProbEvaluatorRole" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500">
+                                        <option value="HR Manager">👥 HR Manager</option>
+                                        <option value="Department Head">👔 Head of Department</option>
+                                        <option value="Direct Supervisor">👨‍💼 Direct Supervisor</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-xs text-indigo-900 flex items-center justify-between border-b border-slate-200 pb-2">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-list-check text-indigo-600"></i> ตัวชี้วัดประเมินผลทดลองงาน (KPI)</span>
+                                    <span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-bold">กดเพื่อเปิด Popup เลือกคะแนน</span>
+                                </h4>
+
+                                <!-- KPI Probation 1 -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="text-xs font-bold text-slate-700">1. คุณภาพงาน (Work Quality - 30%)</label>
+                                        <span id="txtProbScore1" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                    </div>
+                                    <div onclick="openKpiModal('scoreWorkQuality')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                        <span id="display_scoreWorkQuality" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                        <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                    </div>
+                                    <input type="hidden" id="scoreWorkQuality" value="0">
+                                </div>
+
+                                <!-- KPI Probation 2 -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="text-xs font-bold text-slate-700">2. ปริมาณและผลิตภาพ (Productivity - 25%)</label>
+                                        <span id="txtProbScore2" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                    </div>
+                                    <div onclick="openKpiModal('scoreProductivity')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                        <span id="display_scoreProductivity" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                        <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                    </div>
+                                    <input type="hidden" id="scoreProductivity" value="0">
+                                </div>
+
+                                <!-- KPI Probation 3 -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="text-xs font-bold text-slate-700">3. วินัยและการตรงต่อเวลา (Attendance - 15%)</label>
+                                        <span id="txtProbScore3" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                    </div>
+                                    <div onclick="openKpiModal('scoreAttendance')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                        <span id="display_scoreAttendance" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                        <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                    </div>
+                                    <input type="hidden" id="scoreAttendance" value="0">
+                                </div>
+
+                                <!-- KPI Probation 4 -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="text-xs font-bold text-slate-700">4. การทำงานร่วมกับผู้อื่น (Teamwork - 15%)</label>
+                                        <span id="txtProbScore4" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                    </div>
+                                    <div onclick="openKpiModal('scoreTeamwork')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                        <span id="display_scoreTeamwork" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                        <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                    </div>
+                                    <input type="hidden" id="scoreTeamwork" value="0">
+                                </div>
+
+                                <!-- KPI Probation 5 -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="text-xs font-bold text-slate-700">5. การเรียนรู้และปรับตัว (Learning Agility - 15%)</label>
+                                        <span id="txtProbScore5" class="text-xs font-bold text-indigo-600">0 / 5</span>
+                                    </div>
+                                    <div onclick="openKpiModal('scoreLearningAgility')" class="cursor-pointer p-2.5 bg-white border border-slate-300 hover:border-indigo-500 rounded-lg flex justify-between items-center transition shadow-sm">
+                                        <span id="display_scoreLearningAgility" class="text-xs font-normal text-slate-400 truncate">👆 คลิกเพื่อเลือกคะแนนประเมิน</span>
+                                        <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0 ml-2"></i>
+                                    </div>
+                                    <input type="hidden" id="scoreLearningAgility" value="0">
+                                </div>
+
+                                <div class="p-3 bg-emerald-100 rounded-lg border border-emerald-200 flex justify-between items-center mt-3">
+                                    <span class="text-xs font-bold text-emerald-950">คะแนนประเมินทดลองงานรวม (Weighted Total)</span>
+                                    <span id="lblCalculatedProbTotalScore" class="text-sm font-extrabold text-emerald-700">0.0 / 100</span>
+                                </div>
+                                <input type="hidden" id="p3ProbScore" value="0">
+                            </div>
+
+                            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900 font-medium">
+                                <i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> เกณฑ์ตัดสิน: <strong>มากกว่า 65 คะแนน</strong> ระบบจะออกรหัสพนักงานและปรับสถานะเป็น <strong>"พนักงานประจำ"</strong> ทันที
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ความคิดเห็นเพิ่มเติมเกี่ยวกับผลงาน</label>
+                                <textarea id="p3ProbNotes" rows="4" placeholder="ระบุผลการทำงาน จุดเด่น หรือข้อเสนอแนะในการบรรจุ..." class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
+                            </div>
+
+                            <button type="submit" id="btnSaveProbation" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> บันทึกผล & สร้างรหัสบรรจุเป็นพนักงานประจำ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- 📄 หน้าที่ 4: สรุปรายงาน HR Multi-Evaluator Report -->
+        <!-- =================================================================== -->
+        <div id="page4_Summary" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4 print-area">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-file-invoice text-indigo-600"></i> สรุปรายงานผลการประเมิน Smart HR Recruitment & Recommendation System
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">แสดงข้อมูลภาพรวมผลการประเมินสัมภาษณ์ คะแนนทดลองงาน อัตราเงินเดือน และสถานะการสมัครของทุกระดับ</p>
+                </div>
+                
+                <div class="flex gap-3 no-print shrink-0">
+                    <button type="button" onclick="exportToCSV()" class="px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-file-excel"></i> ส่งออกรายงาน CSV
+                    </button>
+                    <button type="button" onclick="window.print()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold transition flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-print"></i> พิมพ์รายงานสรุปผล
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-3 no-print">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-slate-400 font-bold uppercase truncate">ผู้สมัครทั้งหมด</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalCandidates" class="text-xl font-extrabold text-slate-800">0 คน</h3>
+                        <div class="p-2 bg-slate-100 text-slate-600 rounded-lg text-sm"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-amber-600 font-bold uppercase truncate">รอเรียกสัมภาษณ์</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalWaiting" class="text-xl font-extrabold text-amber-600">0 คน</h3>
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-lg text-sm"><i class="fa-solid fa-clock"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-blue-600 font-bold uppercase truncate">ส่งนัดสัมภาษณ์แล้ว</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalScheduled" class="text-xl font-extrabold text-blue-600">0 คน</h3>
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg text-sm"><i class="fa-solid fa-paper-plane"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-green-600 font-bold uppercase truncate">ผ่านการสัมภาษณ์</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalPassed" class="text-xl font-extrabold text-green-600">0 คน</h3>
+                        <div class="p-2 bg-green-50 text-green-600 rounded-lg text-sm"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-purple-600 font-bold uppercase truncate">ตัวสำรอง</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalReserved" class="text-xl font-extrabold text-purple-600">0 คน</h3>
+                        <div class="p-2 bg-purple-50 text-purple-600 rounded-lg text-sm"><i class="fa-solid fa-user-clock"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-rose-600 font-bold uppercase truncate">ไม่ผ่านสัมภาษณ์</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalFailedInterview" class="text-xl font-extrabold text-rose-600">0 คน</h3>
+                        <div class="p-2 bg-rose-50 text-rose-600 rounded-lg text-sm"><i class="fa-solid fa-user-xmark"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-amber-700 font-bold uppercase truncate">ทดลองงาน</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalProbation" class="text-xl font-extrabold text-amber-700">0 คน</h3>
+                        <div class="p-2 bg-amber-50 text-amber-700 rounded-lg text-sm"><i class="fa-solid fa-id-badge"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-emerald-600 font-bold uppercase truncate">พนักงานประจำ</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalPermanent" class="text-xl font-extrabold text-emerald-600">0 คน</h3>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg text-sm"><i class="fa-solid fa-id-card"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] text-red-600 font-bold uppercase truncate">ไม่ผ่านทดลองงาน</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <h3 id="p4TotalFailedProbation" class="text-xl font-extrabold text-red-600">0 คน</h3>
+                        <div class="p-2 bg-red-50 text-red-600 rounded-lg text-sm"><i class="fa-solid fa-circle-xmark"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-area">
+                <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 no-print">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-table text-indigo-600"></i> ตารางรายงานผลการประเมิน
+                    </h3>
+                    
+                    <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                        <div>
+                            <select id="p4PosFilter" onchange="loadPage4Summary()" class="bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500">
+                                <option value="ALL">-- แสดงทุกตำแหน่งงาน --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <select id="p4StatusFilter" onchange="renderPage4Table()" class="bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500">
+                                <option value="ALL">-- แสดงทุกสถานะ --</option>
+                                <option value="รอเรียกสัมภาษณ์">⏳ รอเรียกสัมภาษณ์</option>
+                                <option value="ส่งนัดหมายสัมภาษณ์แล้ว">📩 ส่งนัดหมายสัมภาษณ์แล้ว</option>
+                                <option value="ผ่านการสัมภาษณ์">🟢 ผ่านการสัมภาษณ์</option>
+                                <option value="ตัวสำรอง">🟣 ตัวสำรอง</option>
+                                <option value="ไม่ผ่านการคัดเลือก">🔴 ไม่ผ่านการคัดเลือก</option>
+                                <option value="ไม่ผ่านสัมภาษณ์">🔴 ไม่ผ่านสัมภาษณ์</option>
+                                <option value="ทดลองงาน">🟧 ทดลองงาน</option>
+                                <option value="พนักงานประจำ">🌟 พนักงานประจำ</option>
+                                <option value="ไม่ผ่านการทดลองงาน">❌ ไม่ผ่านการทดลองงาน</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase border-b border-slate-200">
+                                <th class="p-3 text-center whitespace-nowrap">ID / รหัสพนักงาน</th>
+                                <th class="p-3 whitespace-nowrap">ชื่อ-นามสกุล</th>
+                                <th class="p-3 whitespace-nowrap">ตำแหน่งงาน</th>
+                                <th class="p-3 text-center whitespace-nowrap">AI Match</th>
+                                <th class="p-3 text-center whitespace-nowrap">คะแนนสัมภาษณ์</th>
+                                <th class="p-3 text-center whitespace-nowrap">คะแนนทดลองงาน</th>
+                                <th class="p-3 text-right whitespace-nowrap">เงินเดือนปัจจุบัน</th>
+                                <th class="p-3 text-center whitespace-nowrap">สถานะสรุป</th>
+                                <th class="p-3 text-center whitespace-nowrap">วันที่นัดสัมภาษณ์</th>
+                                <th class="p-3 text-center whitespace-nowrap">วันเริ่มทดลองงาน</th>
+                                <th class="p-3 whitespace-nowrap min-w-[200px]">ข้อคิดเห็นจากการสัมภาษณ์</th>
+                                <th class="p-3 whitespace-nowrap min-w-[200px]">ความคิดเห็นเพิ่มเติมเกี่ยวกับผลงาน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="p4SummaryTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- 📄 หน้าที่ 5: สร้างใบประกาศรับสมัครงาน -->
+        <!-- =================================================================== -->
+        <div id="page5_Certificate" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- ฝั่งซ้าย: ฟอร์มป้อนข้อมูล -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-xl shadow-sm border border-slate-200 no-print-poster space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3 flex-wrap gap-2">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-file-signature text-indigo-600"></i> ตั้งค่าใบประกาศรับสมัครงาน
+                        </h2>
+                        <button type="button" onclick="openActiveJobsModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-folder-open text-indigo-600"></i> ดูประกาศงานที่เปิดรับอยู่
+                        </button>
+                    </div>
+                    
+                    <form id="jobAnnouncementForm" onsubmit="handleJobAnnouncementSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ตำแหน่งงานที่เปิดรับสมัคร <span class="text-red-500">*</span></label>
+                            <input type="text" id="jobTitle" required placeholder="เช่น Senior Software Engineer" oninput="updatePreview()" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">แผนก / ฝ่าย <span class="text-red-500">*</span></label>
+                                <select id="department" required onchange="handleDepartmentChange(this); updatePreview();" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <option value="">-- กำลังโหลดรายชื่อแผนก... --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">จำนวนที่เปิดรับ (อัตรา) <span class="text-red-500">*</span></label>
+                                <input type="number" id="vacancies" min="1" value="1" required oninput="updatePreview()" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ฐานเงินเดือน (บาท) <span class="text-slate-400 font-normal">(เว้นว่างจะขึ้นตามตกลง)</span></label>
+                                <input type="text" id="salary" placeholder="เช่น 35,000 - 50,000 (หากไม่ใส่จะขึ้นตามตกลง)" oninput="updatePreview()" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">สถานที่ปฏิบัติงาน <span class="text-red-500">*</span></label>
+                                <input type="text" id="location" required placeholder="เช่น สำนักงานใหญ่ (กรุงเทพฯ)" oninput="updatePreview()" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">คุณสมบัติผู้สมัคร <span class="text-red-500">*</span></label>
+                            <textarea id="qualifications" required rows="3" placeholder="- ปริญญาตรี สาขาที่เกี่ยวข้อง&#10;- มีประสบการณ์ 2 ปีขึ้นไป" oninput="updatePreview()" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">รายละเอียดงาน <span class="text-red-500">*</span></label>
+                            <textarea id="description" required rows="3" placeholder="- พัฒนาและดูแลระบบ Web Application&#10;- ทำงานร่วมกับทีม UX/UI" oninput="updatePreview()" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ช่องทางการติดต่อ / รายละเอียดเพิ่มเติม <span class="text-red-500">*</span></label>
+                            <input type="text" id="contact" required placeholder="เช่น สแกน QR Code ด้านข้างเพื่อสมัครผ่าน LINE OA หรือติดต่อ hr@company.com" oninput="updatePreview()" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-floppy-disk"></i> บันทึกประกาศงาน & ส่งแจ้งเตือน LINE OA
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ฝั่งขวา: Real-time Live Preview Poster (ฝัง QR Code LINE OA ถาวร) -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 text-sm mb-4 pb-2 border-b border-slate-100 flex items-center gap-2 no-print-poster">
+                        <i class="fa-solid fa-eye text-indigo-600"></i> ตัวอย่างใบประกาศ (Real-time Preview)
+                    </h3>
+
+                    <div class="poster-paper" id="posterArea">
+                        <div class="text-center border-b-2 border-dashed border-slate-300 pb-4">
+                            <h1 class="text-3xl font-extrabold text-slate-900 tracking-wider">Little pig speak non stop</h1>
+                            <span class="inline-block bg-rose-500 text-white px-4 py-1 rounded-full text-xs font-bold mt-2">เปิดรับสมัครงาน</span>
+                        </div>
+
+                        <div class="my-4 flex-grow space-y-3">
+                            <div class="text-2xl font-bold text-indigo-600" id="pvJobTitle">ชื่อตำแหน่งงาน</div>
+                            <div class="text-sm font-semibold text-slate-600">
+                                แผนก: <span id="pvDepartment" class="text-slate-800">-</span> | รับจำนวน: <span id="pvVacancies" class="text-indigo-600">1</span> อัตรา
+                            </div>
+
+                            <div class="pt-2">
+                                <h4 class="text-xs font-bold text-slate-700 uppercase">อัตราเงินเดือน</h4>
+                                <p id="pvSalary" class="text-sm text-slate-600 font-medium">ตามตกลง</p>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-700 uppercase">สถานที่ปฏิบัติงาน</h4>
+                                <p id="pvLocation" class="text-sm text-slate-600 font-medium">-</p>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-700 uppercase">คุณสมบัติ</h4>
+                                <p id="pvQualifications" class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">-</p>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-700 uppercase">รายละเอียดงาน</h4>
+                                <p id="pvDescription" class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">-</p>
+                            </div>
+                        </div>
+
+                        <!-- ส่วนแสดงผลข้อมูลติดต่อพร้อม QR Code LINE OA ฝังถาวร -->
+                        <div class="bg-slate-800 text-white p-4 rounded-xl flex items-center justify-between gap-4 shadow-sm">
+                            <div class="space-y-1 text-left flex-1">
+                                <strong class="text-indigo-200 text-xs sm:text-sm block">สนใจสมัครหรือสอบถามเพิ่มเติม:</strong>
+                                <div id="pvContact" class="text-xs font-medium text-slate-200 leading-relaxed whitespace-pre-line">
+                                    สแกน QR Code ด้านข้างเพื่อสมัครผ่าน LINE OA
+                                </div>
+                            </div>
+                            
+                            <!-- รูป QR Code แสดงผลตลอดเวลา -->
+                            <div class="shrink-0 text-center bg-white p-2 rounded-lg shadow-md border border-slate-200">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://line.me/R/ti/p/@129xxjio" alt="สแกนผ่าน LINE" class="w-20 h-20 sm:w-24 sm:h-24 object-contain mx-auto rounded">
+                                <span class="text-[10px] font-bold text-emerald-700 block mt-1"><i class="fa-brands fa-line text-emerald-500"></i> สแกนผ่าน LINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal ดูประกาศงานเก่าที่ยังไม่ปิดรับสมัคร (ใหม่) -->
+    <div id="activeJobsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-3xl w-full p-6 mx-4 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-indigo-600"></i> รายการประกาศงานที่ยังเปิดรับสมัคร
+                </h3>
+                <button type="button" onclick="closeActiveJobsModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto max-h-[400px] custom-scrollbar border border-slate-200 rounded-lg">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                        <tr class="border-b border-slate-200">
+                            <th class="p-3">ตำแหน่งงาน</th>
+                            <th class="p-3">แผนก</th>
+                            <th class="p-3 text-center">รับ (อัตรา)</th>
+                            <th class="p-3">เงินเดือน</th>
+                            <th class="p-3">วันที่ประกาศ</th>
+                            <th class="p-3 text-center">สถานะ</th>
+                            <th class="p-3 text-center">ไฟล์ / ลิงก์ประกาศ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activeJobsTableBody" class="divide-y divide-slate-100 bg-white">
+                        <tr><td colspan="7" class="text-center p-4 text-slate-400">กำลังโหลดข้อมูล...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pt-2 text-right border-t border-slate-100">
+                <button type="button" onclick="closeActiveJobsModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal เลือกคะแนนประเมิน KPI -->
+    <div id="kpiModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 mx-4 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="kpiModalTitle" class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-indigo-600"></i> เลือกคะแนนประเมิน
+                </h3>
+                <button type="button" onclick="closeKpiModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="kpiModalOptionsContainer" class="space-y-2 max-h-[360px] overflow-y-auto custom-scrollbar">
+                <!-- ตัวเลือกคะแนน 1-5 จะแสดงผลผ่าน JavaScript -->
+            </div>
+
+            <div class="pt-2 text-right border-t border-slate-100">
+                <button type="button" onclick="closeKpiModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ป๊อบอัพเลือกวันเริ่มทดลองงาน และกำหนดอัตราเงินเดือน -->
+    <div id="reportingDateModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 mx-4 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-green-600"></i> ระบุวันเริ่มทดลองงาน & ข้อเสนอเงินเดือน
+                </h3>
+                <button type="button" onclick="closeReportingDateModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="p-3 bg-green-50 border border-green-200 rounded-xl text-xs text-green-800 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-green-600 text-lg"></i>
+                    <span>ผลสัมภาษณ์ผ่านการคัดเลือก (คะแนน ≥ 80) กรุณาระบุวันที่เริ่มทดลองงานและเงินเดือน</span>
+                </div>
+
+                <div>
+                    <span class="text-xs text-slate-400 font-bold uppercase">ผู้สมัคร</span>
+                    <p id="modalPopupCandName" class="font-bold text-slate-800 text-sm mt-0.5">-</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-calendar-day text-indigo-600 mr-1"></i> วันเริ่มทดลองงาน <span class="text-red-500">*</span>
+                    </label>
+                    <input type="date" id="modalPopupReportingDate" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-coins text-amber-500 mr-1"></i> เงินเดือนทดลองงาน <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="modalPopupProbationSalary" required placeholder="เช่น 20000" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-bold text-indigo-900 focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-sack-dollar text-emerald-600 mr-1"></i> เงินเดือนหลังบรรจุ <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="modalPopupPermanentSalary" required placeholder="เช่น 25000" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-bold text-emerald-900 focus:ring-2 focus:ring-green-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 flex gap-3 justify-end border-t border-slate-100">
+                <button type="button" onclick="closeReportingDateModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition">ยกเลิก</button>
+                <button type="button" onclick="submitAnnounceWithDate()" id="btnConfirmAnnounceModal" class="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane"></i> ยืนยันบันทึกผลประเมิน & ประกาศผล
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal AI Analysis -->
+    <div id="aiAnalysisModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full p-6 mx-4 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-brain text-indigo-600"></i> ผลการวิเคราะห์จากระบบ AI
+                </h3>
+                <button type="button" onclick="closeAiModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold uppercase">ผู้สมัคร</span>
+                    <p id="modalCandName" class="font-bold text-slate-800 text-base">-</p>
+                </div>
+
+                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 flex items-center justify-between">
+                    <span class="text-xs font-bold text-indigo-900">AI Match Score</span>
+                    <span id="modalMatchScore" class="bg-indigo-600 text-white font-extrabold px-3 py-1 rounded-full text-xs">0%</span>
+                </div>
+
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold uppercase">ผลการวิเคราะห์ความเหมาะสม</span>
+                    <p id="modalFitAnalysis" class="text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs mt-1 leading-relaxed">-</p>
+                </div>
+
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold uppercase">ตำแหน่งแนะนำเพิ่มเติม</span>
+                    <div id="modalRecPos" class="text-emerald-700 font-bold bg-emerald-50 p-2.5 rounded-lg border border-emerald-100 text-xs mt-1 max-h-[200px] overflow-y-auto custom-scrollbar break-words whitespace-pre-wrap">
+                        -
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold uppercase">เอกสารผู้สมัคร</span>
+                    <div id="modalDocLinks" class="flex flex-wrap gap-2 mt-1.5"></div>
+                </div>
+            </div>
+
+            <div class="pt-2 text-right border-t border-slate-100">
+                <button type="button" onclick="closeAiModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let p1CandidateData = [];
+        let p2CandidateData = [];
+        let p3ProbCandidateData = [];
+        let p4SummaryData = [];
+        let currentLoadedCandidateDetail = null;
+        let isModalActionFromSaveEval = false;
+
+        const PASSING_SCORE_THRESHOLD = 80;
+        const ANNOUNCED_STATUSES = ['ผ่านการสัมภาษณ์', 'ไม่ผ่านสัมภาษณ์', 'ตัวสำรอง', 'ทดลองงาน', 'พนักงานประจำ', 'ไม่ผ่านการทดลองงาน', 'ไม่ผ่านการคัดเลือก'];
+
+        // ข้อมูลตัวเลือกคะแนนสำหรับ Popup Modal (หน้าที่ 2 และ 3)
+        const kpiOptionsData = {
+            // หน้า 2 (สัมภาษณ์)
+            scoreJobKnowledge: {
+                title: "1. ความรู้ความสามารถตรงสายงาน (30%)",
+                type: "interview",
+                options: [
+                    { val: 1, text: "1 - ขาดความรู้พื้นฐาน ต้องปรับปรุงอย่างมาก" },
+                    { val: 2, text: "2 - พอมีความรู้ แต่ยังขาดประสบการณ์แก้ปัญหา" },
+                    { val: 3, text: "3 - ผ่านเกณฑ์มาตรฐาน มีความรู้ตรงตามตำแหน่ง" },
+                    { val: 4, text: "4 - ความรู้ดี มีทักษะการทำงานที่เชี่ยวชาญ" },
+                    { val: 5, text: "5 - โดดเด่น มีความรู้เชิงลึกและเชี่ยวชาญสูง" }
+                ]
+            },
+            scoreProblemSolving: {
+                title: "2. การคิดวิเคราะห์และแก้ปัญหา (25%)",
+                type: "interview",
+                options: [
+                    { val: 1, text: "1 - คิดไม่เป็นระบบ แก้ปัญหาไม่ได้" },
+                    { val: 2, text: "2 - แก้ปัญหาพื้นฐานได้ แต่ยังขาดตรรกะ" },
+                    { val: 3, text: "3 - แก้ปัญหาตามงานได้ดี มีตรรกะชัดเจน" },
+                    { val: 4, text: "4 - วิเคราะห์ปัญหาซับซ้อนได้ดี มีมุมมองหลากหลาย" },
+                    { val: 5, text: "5 - โดดเด่น ตัดสินใจและแก้ปัญหายากๆ ได้ยอดเยี่ยม" }
+                ]
+            },
+            scoreCommunication: {
+                title: "3. การสื่อสารและมนุษยสัมพันธ์ (15%)",
+                type: "interview",
+                options: [
+                    { val: 1, text: "1 - สื่อสารสับสน อธิบายไม่ชัดเจน" },
+                    { val: 2, text: "2 - สื่อสารพอเข้าใจ แต่จับประเด็นยังไม่แม่นยำ" },
+                    { val: 3, text: "3 - สื่อสารตรงประเด็น ชัดเจน สุภาพ" },
+                    { val: 4, text: "4 - สื่อสารโน้มน้าวใจได้ดี จับประเด็นเก่ง" },
+                    { val: 5, text: "5 - สื่อสารโดดเด่น บุคลิกภาพและมนุษยสัมพันธ์ดีเยี่ยม" }
+                ]
+            },
+            scoreCultureFit: {
+                title: "4. ทัศนคติและเป้าหมายองค์กร (15%)",
+                type: "interview",
+                options: [
+                    { val: 1, text: "1 - ทัศนคติลบ ขาดแรงจูงใจในการทำงาน" },
+                    { val: 2, text: "2 - พอทำงานได้ แต่ทัศนคติยังไม่สอดคล้องกับองค์กร" },
+                    { val: 3, text: "3 - ทัศนคติเชิงบวก พร้อมเรียนรู้ สอดคล้องกับค่านิยม" },
+                    { val: 4, text: "4 - มี Growth Mindset สูง และมุ่งมั่นต่อเป้าหมาย" },
+                    { val: 5, text: "5 - ทัศนคติยอดเยี่ยม เป็นผู้นำการเปลี่ยนแปลงได้" }
+                ]
+            },
+            scoreAdaptability: {
+                title: "5. ความยืดหยุ่นและการปรับตัว (15%)",
+                type: "interview",
+                options: [
+                    { val: 1, text: "1 - ยึดติด ไม่รับฟัง Feedback" },
+                    { val: 2, text: "2 - ปรับตัวช้า ทนความกดดันได้น้อย" },
+                    { val: 3, text: "3 - ปรับตัวได้ดี พร้อมรับฟังและแก้ไข" },
+                    { val: 4, text: "4 - รับมือกับความกดดันและการเปลี่ยนแปลงได้ดีมาก" },
+                    { val: 5, text: "5 - ปรับตัวรวดเร็ว เรียนรู้ไว และทำงานในภาวะกดดันได้ดีเยี่ยม" }
+                ]
+            },
+            // หน้า 3 (ประเมินทดลองงาน)
+            scoreWorkQuality: {
+                title: "1. คุณภาพงาน (Work Quality - 30%)",
+                type: "probation",
+                options: [
+                    { val: 1, text: "1 - งานผิดพลาดบ่อย ขาดความแม่นยำ ต้องแก้ไขมาก" },
+                    { val: 2, text: "2 - งานมีข้อผิดพลาดบ้าง ต้องได้รับการคุมใกล้ชิด" },
+                    { val: 3, text: "3 - ผลงานได้มาตรฐาน รู้งาน ถูกต้องตามเกณฑ์" },
+                    { val: 4, text: "4 - ผลงานประณีต ละเอียดแม่นยำ แทบไม่มีข้อผิดพลาด" },
+                    { val: 5, text: "5 - ผลงานดีเยี่ยม คุณภาพสูงกว่ามาตรฐานอย่างโดดเด่น" }
+                ]
+            },
+            scoreProductivity: {
+                title: "2. ปริมาณและผลิตภาพ (Productivity - 25%)",
+                type: "probation",
+                options: [
+                    { val: 1, text: "1 - ส่งมอบงานล่าช้ากว่ากำหนดเป็นประจำ ปริมาณงานน้อย" },
+                    { val: 2, text: "2 - ทำงานช้า ต้องกระตุ้นเป็นระยะ" },
+                    { val: 3, text: "3 - ส่งมอบงานตรงเวลา ปริมาณงานครบถ้วนตามเป้าหมาย" },
+                    { val: 4, text: "4 - ทำงานรวดเร็ว บริหารเวลาได้ดี ส่งงานก่อนกำหนด" },
+                    { val: 5, text: "5 - ผลิตภาพสูงมาก ทำงานรวดเร็วและได้ปริมาณเกินเป้าหมาย" }
+                ]
+            },
+            scoreAttendance: {
+                title: "3. วินัยและการตรงต่อเวลา (Attendance - 15%)",
+                type: "probation",
+                options: [
+                    { val: 1, text: "1 - มาสายบ่อย ขาดงานหรือลากิจ/ลาป่วยเกินเกณฑ์" },
+                    { val: 2, text: "2 - มีการมาสายหรือลาบ้างเป็นครั้งคราว" },
+                    { val: 3, text: "3 - ตรงต่อเวลา ปฏิบัติตามระเบียบวินัยองค์กรดี" },
+                    { val: 4, text: "4 - มีวินัยสูง ตรงต่อเวลาเสมอ ไม่เคยมาสาย" },
+                    { val: 5, text: "5 - เป็นแบบอย่างที่ดีด้านวินัย ทุ่มเทและตรงต่อเวลาเสมอ" }
+                ]
+            },
+            scoreTeamwork: {
+                title: "4. การทำงานร่วมกับผู้อื่น (Teamwork - 15%)",
+                type: "probation",
+                options: [
+                    { val: 1, text: "1 - เข้ากับเพื่อนร่วมทีมยาก มีปัญหาการสื่อสาร" },
+                    { val: 2, text: "2 - ร่วมมือกับทีมเมื่อถูกสั่ง แต่ยังไม่เปิดรับเท่าที่ควร" },
+                    { val: 3, text: "3 - สื่อสารและให้ความร่วมมือกับเพื่อนร่วมทีมได้ดี" },
+                    { val: 4, text: "4 - มนุษยสัมพันธ์ดีเยี่ยม ช่วยเหลือเพื่อนร่วมทีมเสมอ" },
+                    { val: 5, text: "5 - สร้างบรรยากาศเชิงบวก เป็นผู้เชื่อมประสานทีมได้อย่างดีเยี่ยม" }
+                ]
+            },
+            scoreLearningAgility: {
+                title: "5. การเรียนรู้และปรับตัว (Learning Agility - 15%)",
+                type: "probation",
+                options: [
+                    { val: 1, text: "1 - เรียนรู้งานช้า ไม่เปิดรับคำแนะนำหรือ Feedback" },
+                    { val: 2, text: "2 - ปรับตัวช้า ต้องคอยสอนงานซ้ำหลายครั้ง" },
+                    { val: 3, text: "3 - เรียนรู้งานได้ตามมาตรฐาน เปิดรับ Feedback และปรับปรุง" },
+                    { val: 4, text: "4 - เรียนรู้รวดเร็ว เข้าใจงานใหม่ๆ ได้ดี ปรับตัวเก่ง" },
+                    { val: 5, text: "5 - เรียนรู้ไวระดับโดดเด่น ขวนขวายและต่อยอดงานได้ด้วยตนเอง" }
+                ]
+            }
+        };
+
+        let currentActiveKpiKey = null;
+
+        function openKpiModal(kpiKey) {
+            const data = kpiOptionsData[kpiKey];
+            if (!data) return;
+
+            currentActiveKpiKey = kpiKey;
+            document.getElementById('kpiModalTitle').innerHTML = `<i class="fa-solid fa-list-check text-indigo-600"></i> ${data.title}`;
+            
+            const currentVal = parseInt(document.getElementById(kpiKey).value) || 0;
+            const container = document.getElementById('kpiModalOptionsContainer');
+            container.innerHTML = '';
+
+            data.options.forEach(opt => {
+                const isSelected = opt.val === currentVal;
+                const activeClass = isSelected ? 'bg-indigo-50 border-indigo-600 text-indigo-900 font-bold shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50/50 hover:border-indigo-300';
+                
+                const safeText = opt.text.replace(/'/g, "\\'");
+                container.innerHTML += `
+                    <button type="button" onclick="selectKpiOption(${opt.val}, '${safeText}')" class="w-full text-left p-3 rounded-xl border ${activeClass} text-xs transition flex items-center justify-between gap-2 cursor-pointer">
+                        <span>${opt.text}</span>
+                        ${isSelected ? '<i class="fa-solid fa-circle-check text-indigo-600 text-sm shrink-0"></i>' : '<i class="fa-regular fa-circle text-slate-300 text-sm shrink-0"></i>'}
+                    </button>
+                `;
+            });
+
+            document.getElementById('kpiModal').classList.remove('hidden');
+        }
+
+        function closeKpiModal() {
+            document.getElementById('kpiModal').classList.add('hidden');
+            currentActiveKpiKey = null;
+        }
+
+        function selectKpiOption(val, text) {
+            if (!currentActiveKpiKey) return;
+
+            document.getElementById(currentActiveKpiKey).value = val;
+            
+            const displayEl = document.getElementById(`display_${currentActiveKpiKey}`);
+            if (displayEl) {
+                displayEl.innerText = text;
+                displayEl.className = "text-xs font-bold text-indigo-900 truncate";
+            }
+
+            const data = kpiOptionsData[currentActiveKpiKey];
+            if (data && data.type === 'interview') {
+                calculateRubricScore();
+            } else if (data && data.type === 'probation') {
+                calculateProbationRubricScore();
+            }
+
+            closeKpiModal();
+        }
+
+        function resetKpiDisplays(type) {
+            const keys = type === 'interview' 
+                ? ['scoreJobKnowledge', 'scoreProblemSolving', 'scoreCommunication', 'scoreCultureFit', 'scoreAdaptability']
+                : ['scoreWorkQuality', 'scoreProductivity', 'scoreAttendance', 'scoreTeamwork', 'scoreLearningAgility'];
+
+            keys.forEach(key => {
+                const input = document.getElementById(key);
+                if (input) input.value = 0;
+
+                const display = document.getElementById(`display_${key}`);
+                if (display) {
+                    display.innerText = "👆 คลิกเพื่อเลือกคะแนนประเมิน";
+                    display.className = "text-xs font-normal text-slate-400 truncate";
+                }
+            });
+        }
+
+        function getCorrectUrl(fileUrl) {
+            if (!fileUrl) return null;
+            let url = String(fileUrl).trim();
+            if (!url) return null;
+            if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) return url;
+            return `/resumes/${url}`;
+        }
+
+        async function logoutHR() {
+            if (confirm("⚠️ คุณต้องการออกจากระบบใช่หรือไม่?")) {
+                try {
+                    await fetch('/api/hr/logout', { method: 'POST' });
+                } catch (e) {
+                    console.error("Logout API error:", e);
+                }
+                localStorage.removeItem('hr_token');
+                sessionStorage.clear();
+                window.location.href = '/login';
+            }
+        }
+
+        function calculateRubricScore() {
+            const k1 = parseFloat(document.getElementById('scoreJobKnowledge').value) || 0;
+            const k2 = parseFloat(document.getElementById('scoreProblemSolving').value) || 0;
+            const k3 = parseFloat(document.getElementById('scoreCommunication').value) || 0;
+            const k4 = parseFloat(document.getElementById('scoreCultureFit').value) || 0;
+            const k5 = parseFloat(document.getElementById('scoreAdaptability').value) || 0;
+
+            document.getElementById('txtScore1').innerText = `${k1} / 5`;
+            document.getElementById('txtScore2').innerText = `${k2} / 5`;
+            document.getElementById('txtScore3').innerText = `${k3} / 5`;
+            document.getElementById('txtScore4').innerText = `${k4} / 5`;
+            document.getElementById('txtScore5').innerText = `${k5} / 5`;
+
+            const totalWeightedScore = 
+                ((k1 / 5) * 30) + 
+                ((k2 / 5) * 25) + 
+                ((k3 / 5) * 15) + 
+                ((k4 / 5) * 15) + 
+                ((k5 / 5) * 15);
+
+            document.getElementById('p2Score').value = totalWeightedScore.toFixed(1);
+            document.getElementById('lblCalculatedTotalScore').innerText = `${totalWeightedScore.toFixed(1)} / 100`;
+        }
+
+        function calculateProbationRubricScore() {
+            const k1 = parseFloat(document.getElementById('scoreWorkQuality').value) || 0;
+            const k2 = parseFloat(document.getElementById('scoreProductivity').value) || 0;
+            const k3 = parseFloat(document.getElementById('scoreAttendance').value) || 0;
+            const k4 = parseFloat(document.getElementById('scoreTeamwork').value) || 0;
+            const k5 = parseFloat(document.getElementById('scoreLearningAgility').value) || 0;
+
+            document.getElementById('txtProbScore1').innerText = `${k1} / 5`;
+            document.getElementById('txtProbScore2').innerText = `${k2} / 5`;
+            document.getElementById('txtProbScore3').innerText = `${k3} / 5`;
+            document.getElementById('txtProbScore4').innerText = `${k4} / 5`;
+            document.getElementById('txtProbScore5').innerText = `${k5} / 5`;
+
+            const totalWeightedScore = 
+                ((k1 / 5) * 30) + 
+                ((k2 / 5) * 25) + 
+                ((k3 / 5) * 15) + 
+                ((k4 / 5) * 15) + 
+                ((k5 / 5) * 15);
+
+            document.getElementById('p3ProbScore').value = totalWeightedScore.toFixed(1);
+            document.getElementById('lblCalculatedProbTotalScore').innerText = `${totalWeightedScore.toFixed(1)} / 100`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPositions();
+            loadDepartments();
+            loadPage1Candidates();
+        });
+
+        /* =================================================================== */
+        /* 🎯 อัปเดตสลับหน้า Navigation รองรับ 5 เมนู */
+        /* =================================================================== */
+        function switchMainPage(pageNumber) {
+            const pages = [
+                document.getElementById('page1_Scheduling'),
+                document.getElementById('page2_Evaluation'),
+                document.getElementById('page3_Probation'),
+                document.getElementById('page4_Summary'),
+                document.getElementById('page5_Certificate')
+            ];
+
+            const btns = [
+                document.getElementById('btnPage1'),
+                document.getElementById('btnPage2'),
+                document.getElementById('btnPage3'),
+                document.getElementById('btnPage4'),
+                document.getElementById('btnPage5')
+            ];
+
+            const activeColors = ['bg-indigo-700', 'text-white', 'shadow'];
+            const inactiveColors = ['bg-indigo-950', 'text-indigo-200', 'hover:bg-indigo-800', 'hover:text-white'];
+
+            pages.forEach((p, idx) => {
+                if (p) {
+                    if (idx === pageNumber - 1) p.classList.remove('hidden');
+                    else p.classList.add('hidden');
+                }
+            });
+
+            btns.forEach((b, idx) => {
+                if (b) {
+                    if (idx === pageNumber - 1) {
+                        b.classList.remove(...inactiveColors);
+                        b.classList.add(...activeColors);
+                    } else {
+                        b.classList.remove(...activeColors);
+                        b.classList.add(...inactiveColors);
+                    }
+                }
+            });
+
+            if (pageNumber === 1) loadPage1Candidates();
+            else if (pageNumber === 2) loadPage2Candidates();
+            else if (pageNumber === 3) loadPage3ProbationCandidates();
+            else if (pageNumber === 4) loadPage4Summary();
+        }
+
+        /* =================================================================== */
+        /* 🎯 ฟังก์ชันดึงและจัดการรายชื่อแผนกจาก API */
+        /* =================================================================== */
+        async function loadDepartments() {
+            try {
+                const res = await fetch('/api/departments');
+                if (!res.ok) return;
+                const departments = await res.json();
+                
+                const deptSelect = document.getElementById('department');
+                if (!deptSelect) return;
+
+                deptSelect.innerHTML = '<option value="">-- เลือกแผนก / ฝ่าย --</option>';
+                departments.forEach(dept => {
+                    const opt = document.createElement('option');
+                    opt.value = dept.department_name;
+                    opt.textContent = dept.department_name;
+                    deptSelect.appendChild(opt);
+                });
+                
+                const addCustomOpt = document.createElement('option');
+                addCustomOpt.value = "__ADD_NEW__";
+                addCustomOpt.textContent = "➕ + เพิ่มแผนกใหม่...";
+                deptSelect.appendChild(addCustomOpt);
+            } catch (err) {
+                console.error("❌ Error loading departments:", err);
+            }
+        }
+
+        function handleDepartmentChange(selectEl) {
+            if (selectEl.value === "__ADD_NEW__") {
+                const newDept = prompt("กรุณาระบุชื่อแผนกใหม่ที่ต้องการเพิ่ม:");
+                if (newDept && newDept.trim() !== "") {
+                    const trimmedName = newDept.trim();
+                    const newOpt = document.createElement('option');
+                    newOpt.value = trimmedName;
+                    newOpt.textContent = trimmedName;
+                    newOpt.selected = true;
+                    selectEl.insertBefore(newOpt, selectEl.lastElementChild);
+                } else {
+                    selectEl.value = "";
+                }
+            }
+        }
+
+        /* =================================================================== */
+        /* 🎯 ฟังก์ชันสำหรับหน้า 5: Live Preview, บันทึกใบประกาศ & ดูประกาศเก่า */
+        /* =================================================================== */
+        function updatePreview() {
+            document.getElementById('pvJobTitle').innerText = document.getElementById('jobTitle').value || 'ชื่อตำแหน่งงาน';
+            document.getElementById('pvDepartment').innerText = document.getElementById('department').value || '-';
+            document.getElementById('pvVacancies').innerText = document.getElementById('vacancies').value || '1';
+            document.getElementById('pvSalary').innerText = document.getElementById('salary').value.trim() || 'ตามตกลง';
+            document.getElementById('pvLocation').innerText = document.getElementById('location').value || '-';
+            document.getElementById('pvQualifications').innerText = document.getElementById('qualifications').value || '-';
+            document.getElementById('pvDescription').innerText = document.getElementById('description').value || '-';
+            document.getElementById('pvContact').innerText = document.getElementById('contact').value || 'สแกน QR Code ด้านข้างเพื่อสมัครผ่าน LINE OA';
+        }
+
+        async function handleJobAnnouncementSubmit(e) {
+            e.preventDefault();
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกและส่งแจ้งเตือน LINE OA...';
+
+            const salaryVal = document.getElementById('salary').value.trim() || 'ตามตกลง';
+
+            const payload = {
+                title: document.getElementById('jobTitle').value,
+                department: document.getElementById('department').value,
+                vacancies: parseInt(document.getElementById('vacancies').value),
+                salary: salaryVal,
+                location: document.getElementById('location').value,
+                qualifications: document.getElementById('qualifications').value,
+                description: document.getElementById('description').value,
+                contact: document.getElementById('contact').value,
+                send_line_oa: true
+            };
+
+            try {
+                const res = await fetch('/api/jobs/announcement', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    const result = await res.json();
+                    
+                    const successMsg = "📢 บันทึกประกาศรับสมัครงาน และส่งการแจ้งเตือนพร้อมลิงก์ดาวน์โหลดไปยัง LINE OA เรียบร้อยแล้ว!";
+                    
+                    if (result.poster_url || result.pdf_url || result.file_url) {
+                        const downloadUrl = result.poster_url || result.pdf_url || result.file_url;
+                        if (confirm(successMsg + "\n\nคุณต้องการเปิด/ดาวน์โหลดไฟล์ใบประกาศเลยหรือไม่?")) {
+                            window.open(downloadUrl, '_blank');
+                        }
+                    } else {
+                        alert(successMsg);
+                    }
+
+                    loadPositions();
+                    loadDepartments();
+                } else {
+                    const err = await res.json();
+                    alert("❌ เกิดข้อผิดพลาด: " + (err.detail || err.message || 'ไม่สามารถบันทึกข้อมูลได้'));
+                }
+            } catch (err) {
+                alert("❌ เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        }
+
+        async function loadActiveJobAnnouncements() {
+            const tbody = document.getElementById('activeJobsTableBody');
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังโหลดข้อมูล...</td></tr>';
+            
+            try {
+                const res = await fetch('/api/jobs/announcements?status=active');
+                if (res.ok) {
+                    const jobs = await res.json();
+                    if (!jobs || jobs.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-slate-400">ไม่พบประกาศรับสมัครงานที่เปิดรับอยู่</td></tr>';
+                        return;
+                    }
+                    let html = '';
+                    jobs.forEach(job => {
+                        const fileUrl = job.poster_url || job.pdf_url || job.file_url;
+                        const fileBtn = fileUrl 
+                            ? `<a href="${fileUrl}" target="_blank" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded font-bold text-[11px] inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-file-pdf"></i> ดูไฟล์ประกาศ</a>`
+                            : `<span class="text-slate-400 text-[11px]">ไม่มีไฟล์</span>`;
+
+                        html += `
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="p-3 font-bold text-slate-800">${job.title || job.job_title || '-'}</td>
+                                <td class="p-3 text-slate-600">${job.department || '-'}</td>
+                                <td class="p-3 text-center font-bold text-indigo-600">${job.vacancies || 1}</td>
+                                <td class="p-3 font-medium text-slate-700">${job.salary || 'ตามตกลง'}</td>
+                                <td class="p-3 text-slate-500">${job.created_at || job.date || '-'}</td>
+                                <td class="p-3 text-center"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-bold text-[10px]">เปิดรับสมัคร</span></td>
+                                <td class="p-3 text-center">${fileBtn}</td>
+                            </tr>
+                        `;
+                    });
+                    tbody.innerHTML = html;
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-slate-400">ไม่สามารถโหลดข้อมูลประกาศได้</td></tr>';
+                }
+            } catch (err) {
+                console.error("Load Active Jobs Error:", err);
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-slate-400">เกิดข้อผิดพลาดในการเชื่อมต่อ</td></tr>';
+            }
+        }
+
+        function openActiveJobsModal() {
+            document.getElementById('activeJobsModal').classList.remove('hidden');
+            loadActiveJobAnnouncements();
+        }
+
+        function closeActiveJobsModal() {
+            document.getElementById('activeJobsModal').classList.add('hidden');
+        }
+
+        async function loadPositions() {
+            try {
+                const res = await fetch('/api/positions');
+                const positions = await res.json();
+                
+                ['p1PosFilter', 'p2PosFilter', 'p3ProbPosFilter', 'p4PosFilter'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.innerHTML = '<option value="ALL">-- ทุกตำแหน่งงาน --</option>';
+                        positions.forEach(pos => el.innerHTML += `<option value="${pos}">${pos}</option>`);
+                    }
+                });
+            } catch (e) { console.error("Load Positions Error:", e); }
+        }
+
+        // PAGE 1 LOGIC
+        async function loadPage1Candidates() {
+            const pos = document.getElementById('p1PosFilter').value;
+            const url = pos !== 'ALL' ? `/api/candidates?position=${encodeURIComponent(pos)}` : '/api/candidates';
+            try {
+                const res = await fetch(url);
+                p1CandidateData = await res.json();
+                filterPage1Candidates();
+            } catch (e) { console.error("Load Page 1 Error:", e); }
+        }
+
+        function filterPage1Candidates() {
+            const statusFilter = document.getElementById('p1StatusFilter').value;
+            const tbody = document.getElementById('p1CandidateTableBody');
+            
+            const filtered = p1CandidateData.filter(c => {
+                if (statusFilter === 'ALL') return true;
+                return (c.status || 'รอเรียกสัมภาษณ์') === statusFilter;
+            });
+
+            document.getElementById('p1CandidateCount').innerText = `จำนวนผู้สมัคร: ${filtered.length} คน`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-slate-400">ไม่พบผู้สมัคร</td></tr>';
+                return;
+            }
+
+            let rowsHtml = '';
+            filtered.forEach(c => {
+                const status = c.status || 'รอเรียกสัมภาษณ์';
+                let badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+                
+                if (status === 'ส่งนัดหมายสัมภาษณ์แล้ว' || status === 'นัดหมายสัมภาษณ์แล้ว') {
+                    badgeClass = 'bg-blue-100 text-blue-800 border border-blue-200 font-bold';
+                } else if (status === 'ตัวสำรอง') {
+                    badgeClass = 'bg-purple-100 text-purple-800 border border-purple-200 font-bold';
+                } else if (status === 'ไม่ผ่านการคัดเลือก') {
+                    badgeClass = 'bg-rose-100 text-rose-800 border border-rose-200 font-bold';
+                }
+
+                const canAction = status === 'รอเรียกสัมภาษณ์' || status === 'ตัวสำรอง';
+                let actionButtonHtml = '';
+
+                if (canAction) {
+                    actionButtonHtml = `
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="selectCandidateForScheduling(${c.candidate_id})" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-semibold shadow flex items-center gap-1 transition cursor-pointer" title="นัดสัมภาษณ์">
+                                <i class="fa-solid fa-calendar-days"></i> ${status === 'ตัวสำรอง' ? 'นัดใหม่' : 'นัดสัมภาษณ์'}
+                            </button>
+                            <button type="button" onclick="rejectCandidate(${c.candidate_id})" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-semibold shadow flex items-center gap-1 transition cursor-pointer" title="ไม่ผ่านการคัดเลือก">
+                                <i class="fa-solid fa-user-xmark"></i> ไม่ผ่าน
+                            </button>
+                        </div>
+                    `;
+                } else if (status === 'ไม่ผ่านการคัดเลือก') {
+                    actionButtonHtml = `
+                        <span class="text-xs text-rose-500 font-bold flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-circle-xmark"></i> ไม่ผ่านการคัดเลือก
+                        </span>
+                    `;
+                } else {
+                    actionButtonHtml = `
+                        <button type="button" disabled class="px-3 py-1 bg-slate-200 text-slate-400 rounded text-xs font-semibold flex items-center gap-1 mx-auto cursor-not-allowed">
+                            <i class="fa-solid fa-check"></i> นัดแล้ว
+                        </button>
+                    `;
+                }
+
+                rowsHtml += `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                        <td class="p-3 font-semibold text-slate-800 whitespace-nowrap">#${c.candidate_id} ${c.full_name}</td>
+                        <td class="p-3 text-slate-600 whitespace-nowrap">${c.applied_position}</td>
+                        <td class="p-3 text-center font-bold text-indigo-600 whitespace-nowrap">${c.match_score || '0%'}</td>
+                        <td class="p-3 text-center">
+                            <button type="button" onclick="openAiModal(${c.candidate_id})" class="px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-md font-bold transition flex items-center gap-1.5 mx-auto text-xs">
+                                <i class="fa-solid fa-brain text-indigo-600"></i> AI วิเคราะห์
+                            </button>
+                        </td>
+                        <td class="p-3 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-xs ${badgeClass}">
+                                ${status === 'ส่งนัดหมายสัมภาษณ์แล้ว' ? '📩 ประกาศนัดแล้ว' : status}
+                            </span>
+                        </td>
+                        <td class="p-3 text-center whitespace-nowrap">
+                            ${actionButtonHtml}
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = rowsHtml;
+        }
+
+        async function rejectCandidate(id) {
+            const candidate = p1CandidateData.find(c => c.candidate_id === id);
+            if (!candidate) return;
+
+            if (!confirm(`⚠️ ยืนยันการปรับสถานะผู้สมัคร #${candidate.candidate_id} (${candidate.full_name})\nเป็น "ไม่ผ่านการคัดเลือก" ใช่หรือไม่?`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/candidates/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'ไม่ผ่านการคัดเลือก' })
+                });
+
+                if (res.ok) {
+                    alert("🔴 อัปเดตสถานะเป็น 'ไม่ผ่านการคัดเลือก' เรียบร้อยแล้ว");
+                    loadPage1Candidates();
+                } else {
+                    const err = await res.json().catch(() => ({ detail: 'ไม่สามารถปรับสถานะได้' }));
+                    alert("❌ เกิดข้อผิดพลาด: " + err.detail);
+                }
+            } catch (err) {
+                alert("❌ เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message);
+            }
+        }
+
+        function selectCandidateForScheduling(id) {
+            const candidate = p1CandidateData.find(c => c.candidate_id === id);
+            if (!candidate) return;
+
+            const status = candidate.status || 'รอเรียกสัมภาษณ์';
+            
+            if (status !== 'รอเรียกสัมภาษณ์' && status !== 'ตัวสำรอง') {
+                alert(`⚠️ ไม่สามารถนัดสัมภาษณ์ได้\n\nผู้สมัครท่านนี้มีสถานะ "${status}" เรียบร้อยแล้ว`);
+                return;
+            }
+
+            document.getElementById('p1SelectedCandidateId').value = candidate.candidate_id;
+            document.getElementById('p1SelectedCandidateName').value = `#${candidate.candidate_id} - ${candidate.full_name}${status === 'ตัวสำรอง' ? ' [ตัวสำรอง]' : ''}`;
+            document.getElementById('inputInterviewDate').value = candidate.interview_date || '';
+            document.getElementById('inputInterviewTime').value = candidate.interview_time || '';
+            document.getElementById('inputInterviewLocation').value = candidate.location || '';
+            document.getElementById('inputInterviewerNames').value = candidate.interviewers || '';
+
+            const btn = document.getElementById('btnSaveSchedule');
+            btn.disabled = false;
+            btn.className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer";
+        }
+
+        async function saveAndAnnounceSchedule(e) {
+            e.preventDefault();
+            const candId = document.getElementById('p1SelectedCandidateId').value;
+            const payload = {
+                interview_date: document.getElementById('inputInterviewDate').value,
+                interview_time: document.getElementById('inputInterviewTime').value,
+                location: document.getElementById('inputInterviewLocation').value,
+                interviewers: document.getElementById('inputInterviewerNames').value,
+                notes: document.getElementById('inputScheduleNotes').value,
+                status: 'ส่งนัดหมายสัมภาษณ์แล้ว'
+            };
+
+            try {
+                const res = await fetch(`/api/candidates/${candId}/schedule`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert("📢 บันทึกและส่งข้อความนัดสัมภาษณ์สำเร็จ!");
+                    document.getElementById('scheduleForm').reset();
+                    
+                    const btn = document.getElementById('btnSaveSchedule');
+                    btn.disabled = true;
+                    btn.className = "w-full bg-slate-300 text-slate-500 font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-not-allowed";
+
+                    loadPage1Candidates();
+                } else {
+                    const err = await res.json();
+                    alert("❌ เกิดข้อผิดพลาด: " + err.detail);
+                }
+            } catch (err) {
+                alert("❌ เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message);
+            }
+        }
+
+        // PAGE 2 LOGIC
+        function setPage2FormLock(isLocked, reasonText = "") {
+            const fieldset = document.getElementById('p2EvaluationFieldSet');
+            const noticeEl = document.getElementById('p2LockedNotice');
+            const noticeMsg = document.getElementById('p2LockedNoticeMsg');
+            const btnSave = document.getElementById('btnSaveEval');
+
+            if (fieldset) fieldset.disabled = isLocked;
+
+            if (isLocked) {
+                if (noticeEl) noticeEl.classList.remove('hidden');
+                if (noticeMsg) noticeMsg.innerText = reasonText || "ผู้สมัครคนนี้ได้รับการประกาศผลสัมภาษณ์แล้ว ระบบทำการล็อกฟอร์มไม่สามารถประเมินเพิ่มได้";
+                if (btnSave) {
+                    btnSave.className = "w-full bg-slate-300 text-slate-500 font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-not-allowed opacity-60";
+                    btnSave.innerHTML = '<i class="fa-solid fa-lock"></i> ล็อกการประเมินแล้ว (ประกาศผลเรียบร้อย)';
+                }
+            } else {
+                if (noticeEl) noticeEl.classList.add('hidden');
+                if (btnSave) {
+                    btnSave.className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer";
+                    btnSave.innerHTML = '<i class="fa-solid fa-plus-circle"></i> บันทึกผลประเมิน';
+                }
+            }
+        }
+
+        function clearPage2CandidateDetail() {
+            currentLoadedCandidateDetail = null;
+            document.getElementById('p2CandName').innerText = 'กรุณาเลือกผู้สมัคร';
+            document.getElementById('p2CandPosition').innerText = '-';
+            document.getElementById('p2CandEmpId').innerText = '(รอออกรหัสหลังประเมินทดลองงานเสร็จสิ้น)';
+            document.getElementById('p2CandPhone').innerText = '-';
+            document.getElementById('p2CandEmail').innerText = '-';
+            document.getElementById('p2CandExp').innerText = '-';
+            document.getElementById('p2CandMatchScore').innerText = 'AI Match: -%';
+            document.getElementById('p2CandFitAnalysis').innerText = '-';
+            document.getElementById('p2CandRecPos').innerText = '-';
+            document.getElementById('p2CandStatusBadge').innerText = '-';
+            document.getElementById('p2ScheduleText').innerText = '-';
+            document.getElementById('p2ReportingDateText').innerText = '-';
+            document.getElementById('p2EvalCountText').innerText = '0';
+            document.getElementById('p2AvgInterviewScore').innerText = '- / 100';
+            document.getElementById('p2EvaluatorsFeedList').innerHTML = '<p class="text-slate-400 text-xs text-center py-4">ยังไม่มีการลงคะแนนสัมภาษณ์</p>';
+            
+            document.getElementById('modalPopupProbationSalary').value = '';
+            document.getElementById('modalPopupPermanentSalary').value = '';
+
+            const p2DocContainer = document.getElementById('p2DocLinks');
+            if (p2DocContainer) {
+                p2DocContainer.innerHTML = `
+                    <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                        <i class="fa-solid fa-file-pdf"></i> ไม่มี Resume
+                    </span>
+                    <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                        <i class="fa-solid fa-briefcase"></i> ไม่มี Portfolio
+                    </span>
+                `;
+            }
+
+            resetKpiDisplays('interview');
+            setPage2FormLock(true, "ไม่มีข้อมูลผู้สมัครที่เลือก");
+        }
+
+        async function loadPage2Candidates() {
+            const pos = document.getElementById('p2PosFilter').value;
+            const url = pos !== 'ALL' ? `/api/candidates?position=${encodeURIComponent(pos)}` : '/api/candidates';
+            const res = await fetch(url);
+            const rawData = await res.json();
+            
+            const validStatuses = ['ส่งนัดหมายสัมภาษณ์แล้ว', 'นัดหมายสัมภาษณ์แล้ว'];
+            p2CandidateData = rawData.filter(c => validStatuses.includes(c.status));
+
+            filterPage2SelectOptions();
+        }
+
+        function filterPage2SelectOptions() {
+            const searchVal = document.getElementById('p2SearchCandidateId').value.trim().toLowerCase();
+            const select = document.getElementById('p2CandidateSelect');
+            select.innerHTML = '';
+
+            const filtered = p2CandidateData.filter(c => {
+                const candIdStr = String(c.candidate_id);
+                return candIdStr.includes(searchVal) || (c.full_name && c.full_name.toLowerCase().includes(searchVal));
+            });
+
+            if (filtered.length === 0) {
+                select.innerHTML = '<option value="">-- ไม่พบผู้สมัครที่นัดสัมภาษณ์ --</option>';
+                clearPage2CandidateDetail();
+                return;
+            }
+
+            filtered.forEach(c => {
+                const isAnnounced = ANNOUNCED_STATUSES.includes(c.status) || c.is_announced;
+                const lockTag = isAnnounced ? ` [🔒 ประกาศผลแล้ว: ${c.status}]` : ` (${c.status})`;
+                select.innerHTML += `<option value="${c.candidate_id}">#${c.candidate_id} ${c.full_name} (${c.applied_position})${lockTag}</option>`;
+            });
+
+            loadPage2CandidateDetail();
+        }
+
+        async function loadPage2CandidateDetail() {
+            const candId = document.getElementById('p2CandidateSelect').value;
+            if (!candId) {
+                clearPage2CandidateDetail();
+                return;
+            }
+
+            const res = await fetch(`/api/candidates/${candId}`);
+            const candidate = await res.json();
+            currentLoadedCandidateDetail = candidate;
+
+            document.getElementById('p2CandName').innerText = `#${candidate.candidate_id} ${candidate.full_name}`;
+            document.getElementById('p2CandPosition').innerText = candidate.applied_position;
+            document.getElementById('p2CandEmpId').innerText = candidate.employee_id || '(รอออกรหัสหลังประเมินผ่าน)';
+            document.getElementById('p2CandPhone').innerText = candidate.phone || '-';
+            document.getElementById('p2CandEmail').innerText = candidate.email || '-';
+            document.getElementById('p2CandExp').innerText = `${candidate.experience_years || 0} ปี`;
+            document.getElementById('p2CandMatchScore').innerText = `AI Match: ${candidate.match_score || '0%'}`;
+            document.getElementById('p2CandFitAnalysis').innerText = candidate.fit_analysis || '-';
+            document.getElementById('p2CandRecPos').innerText = candidate.recommended_position || '-';
+            document.getElementById('p2CandStatusBadge').innerText = candidate.status || '-';
+
+            document.getElementById('modalPopupProbationSalary').value = candidate.probation_salary || '';
+            document.getElementById('modalPopupPermanentSalary').value = candidate.permanent_salary || '';
+
+            const isAnnounced = ANNOUNCED_STATUSES.includes(candidate.status) || candidate.is_announced === true;
+            if (isAnnounced) {
+                setPage2FormLock(true, `🔒 ผู้สมัครท่านนี้ได้รับการประกาศผลเรียบร้อยแล้ว (${candidate.status}) จึงล็อกไม่ให้ประเมินต่อ`);
+            } else {
+                setPage2FormLock(false);
+            }
+
+            const p2DocContainer = document.getElementById('p2DocLinks');
+            if (p2DocContainer) {
+                let docHtml = '';
+                const resumePath = getCorrectUrl(candidate.pdf_url || candidate.resume_url);
+                if (resumePath) {
+                    docHtml += `<a href="${resumePath}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> ดู Resume</a>`;
+                } else {
+                    docHtml += `<span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200"><i class="fa-solid fa-file-pdf"></i> ไม่มี Resume</span>`;
+                }
+
+                const portfolioPath = getCorrectUrl(candidate.portfolio_url || candidate.portfolio);
+                if (portfolioPath) {
+                    docHtml += `<a href="${portfolioPath}" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-briefcase"></i> ดู Portfolio</a>`;
+                } else {
+                    docHtml += `<span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200"><i class="fa-solid fa-briefcase"></i> ไม่มี Portfolio</span>`;
+                }
+                p2DocContainer.innerHTML = docHtml;
+            }
+
+            document.getElementById('p2ScheduleText').innerText = candidate.interview_date ? `${candidate.interview_date} เวลา ${candidate.interview_time || ''}` : 'ไม่ได้ระบุ';
+            document.getElementById('p2ReportingDateText').innerText = candidate.reporting_date || 'ยังไม่ได้กำหนด';
+
+            const evals = candidate.evaluations || [];
+            document.getElementById('p2EvalCountText').innerText = evals.length;
+            
+            let avgScore = 0;
+            if (evals.length > 0) {
+                avgScore = evals.reduce((a, b) => a + (parseFloat(b.score) || 0), 0) / evals.length;
+                document.getElementById('p2AvgInterviewScore').innerText = `${avgScore.toFixed(1)} / 100`;
+            } else {
+                document.getElementById('p2AvgInterviewScore').innerText = `- / 100`;
+            }
+
+            const feedList = document.getElementById('p2EvaluatorsFeedList');
+            feedList.innerHTML = '';
+            if (evals.length === 0) {
+                feedList.innerHTML = '<p class="text-slate-400 text-xs text-center py-4">ยังไม่มีการลงคะแนนสัมภาษณ์</p>';
+            } else {
+                evals.forEach((e, idx) => {
+                    feedList.innerHTML += `
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-1">
+                            <div class="flex justify-between font-bold">
+                                <span>กรรมการท่านที่ ${idx+1}: ${e.evaluator_name} (${e.role})</span>
+                                <span class="text-indigo-600">${e.score} คะแนน</span>
+                            </div>
+                            <p class="text-slate-600">${e.notes || '-'}</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        async function saveCandidateEvaluation(e) {
+            e.preventDefault();
+            if (!currentLoadedCandidateDetail) return;
+
+            const isAnnounced = ANNOUNCED_STATUSES.includes(currentLoadedCandidateDetail.status) || currentLoadedCandidateDetail.is_announced;
+            if (isAnnounced) {
+                alert("🔒 ไม่สามารถบันทึกได้ เนื่องจากผู้สมัครท่านนี้ได้รับการประกาศผลเรียบร้อยแล้ว");
+                return;
+            }
+
+            const k1 = document.getElementById('scoreJobKnowledge').value;
+            const k2 = document.getElementById('scoreProblemSolving').value;
+            const k3 = document.getElementById('scoreCommunication').value;
+            const k4 = document.getElementById('scoreCultureFit').value;
+            const k5 = document.getElementById('scoreAdaptability').value;
+
+            if (k1 === '0' || k2 === '0' || k3 === '0' || k4 === '0' || k5 === '0') {
+                alert("⚠️ กรุณาเลือกคะแนนประเมินให้ครบทั้ง 5 ตัวชี้วัด (KPI) ก่อนบันทึกครับ");
+                return;
+            }
+
+            const score = parseFloat(document.getElementById('p2Score').value);
+            const announceNow = document.getElementById('chkAnnounceNow').checked;
+
+            if (announceNow && score >= PASSING_SCORE_THRESHOLD) {
+                document.getElementById('modalPopupCandName').innerText = `#${currentLoadedCandidateDetail.candidate_id} ${currentLoadedCandidateDetail.full_name}`;
+                
+                const modalDateInput = document.getElementById('modalPopupReportingDate');
+                if (currentLoadedCandidateDetail.interview_date) {
+                    modalDateInput.min = currentLoadedCandidateDetail.interview_date; 
+                } else {
+                    modalDateInput.removeAttribute('min');
+                }
+
+                modalDateInput.value = currentLoadedCandidateDetail.reporting_date || '';
+                document.getElementById('reportingDateModal').classList.remove('hidden');
+                isModalActionFromSaveEval = true;
+                return;
+            }
+
+            await executeSaveEvaluation(null);
+        }
+
+        async function executeSaveEvaluation(reportingDate) {
+            const probSal = parseFloat(document.getElementById('modalPopupProbationSalary').value) || 0;
+            const permSal = parseFloat(document.getElementById('modalPopupPermanentSalary').value) || 0;
+
+            const payload = {
+                evaluator_name: document.getElementById('p2EvaluatorName').value,
+                role: document.getElementById('p2EvaluatorRole').value,
+                score: parseFloat(document.getElementById('p2Score').value) || 0,
+                
+                scoreJobKnowledge: parseFloat(document.getElementById('scoreJobKnowledge').value) || 0,
+                scoreProblemSolving: parseFloat(document.getElementById('scoreProblemSolving').value) || 0,
+                scoreCommunication: parseFloat(document.getElementById('scoreCommunication').value) || 0,
+                scoreCultureFit: parseFloat(document.getElementById('scoreCultureFit').value) || 0,
+                scoreAdaptability: parseFloat(document.getElementById('scoreAdaptability').value) || 0,
+
+                probationSalary: probSal,
+                permanentSalary: permSal,
+
+                notes: document.getElementById('p2Notes').value,
+                announce_immediately: document.getElementById('chkAnnounceNow').checked,
+                reporting_date: reportingDate
+            };
+
+            try {
+                const res = await fetch(`/api/candidates/${currentLoadedCandidateDetail.candidate_id}/evaluate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert("✅ บันทึกคะแนนสัมภาษณ์เรียบร้อยแล้ว");
+                    document.getElementById('evaluationForm').reset();
+                    resetKpiDisplays('interview');
+                    calculateRubricScore();
+                    closeReportingDateModal();
+                    loadPage2Candidates();
+                } else {
+                    const err = await res.json();
+                    alert("❌ เกิดข้อผิดพลาด: " + err.detail);
+                }
+            } catch (err) {
+                alert("❌ เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message);
+            }
+        }
+
+        function submitAnnounceWithDate() {
+            const dateVal = document.getElementById('modalPopupReportingDate').value;
+            const probSal = document.getElementById('modalPopupProbationSalary').value.trim();
+            const permSal = document.getElementById('modalPopupPermanentSalary').value.trim();
+
+            if (!dateVal) {
+                alert("⚠️ กรุณาระบุวันที่เริ่มทดลองงานก่อนกดยืนยันครับ");
+                return;
+            }
+
+            if (!probSal || parseFloat(probSal) <= 0) {
+                alert("⚠️ กรุณาระบุเงินเดือนทดลองงานก่อนกดยืนยันครับ");
+                return;
+            }
+
+            if (!permSal || parseFloat(permSal) <= 0) {
+                alert("⚠️ กรุณาระบุเงินเดือนหลังบรรจุก่อนกดยืนยันครับ");
+                return;
+            }
+
+            if (currentLoadedCandidateDetail && currentLoadedCandidateDetail.interview_date) {
+                if (dateVal < currentLoadedCandidateDetail.interview_date) {
+                    alert(`⚠️ วันที่เริ่มทดลองงานต้องไม่น้อยกว่าวันที่นัดสัมภาษณ์\n(วันที่นัดสัมภาษณ์คือ: ${currentLoadedCandidateDetail.interview_date})`);
+                    return;
+                }
+            }
+
+            if (isModalActionFromSaveEval) {
+                executeSaveEvaluation(dateVal);
+            }
+        }
+
+        // PAGE 3 LOGIC
+        async function loadPage3ProbationCandidates() {
+            const pos = document.getElementById('p3ProbPosFilter').value;
+            const url = pos !== 'ALL' ? `/api/candidates?position=${encodeURIComponent(pos)}` : '/api/candidates';
+            const res = await fetch(url);
+            const rawData = await res.json();
+            
+            p3ProbCandidateData = rawData.filter(c => c.status === 'ทดลองงาน');
+
+            const select = document.getElementById('p3ProbCandidateSelect');
+            select.innerHTML = '';
+
+            if (p3ProbCandidateData.length === 0) {
+                select.innerHTML = '<option value="">-- ไม่พบพนักงานที่มีสถานะ "ทดลองงาน" --</option>';
+                clearPage3ProbationDetails();
+                return;
+            }
+
+            p3ProbCandidateData.forEach(c => {
+                select.innerHTML += `<option value="${c.candidate_id}">#${c.candidate_id} ${c.full_name} (${c.applied_position})</option>`;
+            });
+
+            loadPage3ProbationCandidateDetail();
+        }
+
+        function clearPage3ProbationDetails() {
+            document.getElementById('p3ProbCandName').innerText = 'กรุณาเลือกพนักงานทดลองงาน';
+            document.getElementById('p3ProbCandPosition').innerText = '-';
+            document.getElementById('p3ProbCandEmpId').innerText = '(รอออกรหัสหลังประเมินผ่าน)';
+            document.getElementById('p3ProbCandPhone').innerText = '-';
+            document.getElementById('p3ProbCandEmail').innerText = '-';
+            document.getElementById('p3ProbCandExp').innerText = '-';
+            document.getElementById('p3ProbSalaryDisplay').innerText = '-';
+            document.getElementById('p3ProbInterviewScore').innerText = 'คะแนนสัมภาษณ์: - / 100';
+            document.getElementById('p3ProbReportingDate').innerText = '-';
+            document.getElementById('p3ProbNotes').value = '';
+            document.getElementById('p3ProbEvaluatorsFeedList').innerHTML = '<p class="text-slate-400 text-xs text-center py-4">ยังไม่มีข้อมูล</p>';
+            document.getElementById('p3ProbDocLinks').innerHTML = `
+                <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                    <i class="fa-solid fa-file-pdf"></i> ไม่มี Resume
+                </span>
+                <span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200">
+                    <i class="fa-solid fa-briefcase"></i> ไม่มี Portfolio
+                </span>
+            `;
+            
+            document.getElementById('probationForm').reset();
+            resetKpiDisplays('probation');
+            calculateProbationRubricScore();
+        }
+
+        async function loadPage3ProbationCandidateDetail() {
+            const candId = document.getElementById('p3ProbCandidateSelect').value;
+            if (!candId) return;
+
+            const res = await fetch(`/api/candidates/${candId}`);
+            const candidate = await res.json();
+
+            document.getElementById('p3ProbCandName').innerText = `#${candidate.candidate_id} ${candidate.full_name}`;
+            document.getElementById('p3ProbCandPosition').innerText = candidate.applied_position;
+            document.getElementById('p3ProbCandEmpId').innerText = candidate.employee_id || '(รอออกรหัสหลังประเมินผ่าน)';
+            document.getElementById('p3ProbCandPhone').innerText = candidate.phone || '-';
+            document.getElementById('p3ProbCandEmail').innerText = candidate.email || '-';
+            document.getElementById('p3ProbCandExp').innerText = `${candidate.experience_years || 0} ปี`;
+            
+            const probSalStr = candidate.probation_salary && Number(candidate.probation_salary) > 0 ? Number(candidate.probation_salary).toLocaleString() + ' ฿' : '-';
+            const permSalStr = candidate.permanent_salary && Number(candidate.permanent_salary) > 0 ? Number(candidate.permanent_salary).toLocaleString() + ' ฿' : '-';
+            document.getElementById('p3ProbSalaryDisplay').innerText = `${probSalStr} / ${permSalStr}`;
+
+            document.getElementById('p3ProbInterviewScore').innerText = `คะแนนสัมภาษณ์: ${candidate.interview_score ? Number(candidate.interview_score).toFixed(1) : '-'} / 100`;
+            document.getElementById('p3ProbReportingDate').innerText = candidate.reporting_date || 'ไม่ได้ระบุ';
+            
+            document.getElementById('p3ProbNotes').value = candidate.probation_notes || candidate.probation_comment || candidate.performance_comment || candidate.notes || '';
+
+            const p3DocContainer = document.getElementById('p3ProbDocLinks');
+            if (p3DocContainer) {
+                let docHtml = '';
+                const resumePath = getCorrectUrl(candidate.pdf_url || candidate.resume_url);
+                if (resumePath) {
+                    docHtml += `<a href="${resumePath}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> ดู Resume</a>`;
+                } else {
+                    docHtml += `<span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200"><i class="fa-solid fa-file-pdf"></i> ไม่มี Resume</span>`;
+                }
+
+                const portfolioPath = getCorrectUrl(candidate.portfolio_url || candidate.portfolio);
+                if (portfolioPath) {
+                    docHtml += `<a href="${portfolioPath}" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-briefcase"></i> ดู Portfolio</a>`;
+                } else {
+                    docHtml += `<span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200"><i class="fa-solid fa-briefcase"></i> ไม่มี Portfolio</span>`;
+                }
+                p3DocContainer.innerHTML = docHtml;
+            }
+
+            const evals = candidate.evaluations || [];
+            const feedList = document.getElementById('p3ProbEvaluatorsFeedList');
+            feedList.innerHTML = '';
+
+            if (evals.length === 0) {
+                feedList.innerHTML = '<p class="text-slate-400 text-xs text-center py-4">ยังไม่มีประวัติการประเมิน</p>';
+            } else {
+                evals.forEach((e) => {
+                    feedList.innerHTML += `
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-1">
+                            <div class="flex justify-between font-bold">
+                                <span>ผู้ประเมิน: ${e.evaluator_name} (${e.role})</span>
+                                <span class="text-emerald-600">${e.score} คะแนน</span>
+                            </div>
+                            <p class="text-slate-600">${e.notes || '-'}</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        async function saveProbationEvaluation(e) {
+            e.preventDefault();
+            const candId = document.getElementById('p3ProbCandidateSelect').value;
+            if (!candId) {
+                alert("⚠️ กรุณาเลือกพนักงานทดลองงานที่ต้องการประเมินก่อนครับ");
+                return;
+            }
+
+            const k1 = document.getElementById('scoreWorkQuality').value;
+            const k2 = document.getElementById('scoreProductivity').value;
+            const k3 = document.getElementById('scoreAttendance').value;
+            const k4 = document.getElementById('scoreTeamwork').value;
+            const k5 = document.getElementById('scoreLearningAgility').value;
+
+            if (k1 === '0' || k2 === '0' || k3 === '0' || k4 === '0' || k5 === '0') {
+                alert("⚠️ กรุณาเลือกคะแนนประเมินให้ครบทั้ง 5 ตัวชี้วัด (KPI) ก่อนบันทึกครับ");
+                return;
+            }
+
+            const score = parseFloat(document.getElementById('p3ProbScore').value);
+            const notesText = document.getElementById('p3ProbNotes').value;
+            
+            const payload = {
+                evaluator_name: document.getElementById('p3ProbEvaluatorName').value,
+                role: document.getElementById('p3ProbEvaluatorRole').value,
+                probation_score: score,
+                
+                scoreWorkQuality: parseFloat(k1),
+                scoreProductivity: parseFloat(k2),
+                scoreAttendance: parseFloat(k3),
+                scoreTeamwork: parseFloat(k4),
+                scoreLearningAgility: parseFloat(k5),
+
+                notes: notesText
+            };
+
+            const btn = document.getElementById('btnSaveProbation');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกผลและแจ้งเตือน LINE...';
+
+            try {
+                const res = await fetch(`/api/candidates/${candId}/probation`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await res.json();
+                if (res.ok) {
+                    const empIdText = result.employee_id ? `\n🆔 รหัสพนักงานใหม่: ${result.employee_id}` : '';
+                    const statusText = score > 65 ? `🌟 บรรจุเป็น 'พนักงานประจำ'${empIdText}` : "❌ 'ไม่ผ่านการทดลองงาน'";
+                    
+                    alert(`✅ บันทึกผลการประเมินสำเร็จ!\n\nสถานะใหม่: ${statusText}\nระบบได้ส่งข้อความแจ้งเตือนทาง LINE OA เรียบร้อยแล้ว`);
+                    document.getElementById('probationForm').reset();
+                    resetKpiDisplays('probation');
+                    calculateProbationRubricScore();
+                    loadPage3ProbationCandidates();
+                } else {
+                    alert("❌ เกิดข้อผิดพลาด: " + result.detail);
+                }
+            } catch (err) {
+                alert("❌ เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> บันทึกผล & สร้างรหัสบรรจุเป็นพนักงานประจำ';
+            }
+        }
+
+        // PAGE 4 LOGIC
+        async function loadPage4Summary() {
+            const pos = document.getElementById('p4PosFilter').value;
+            const url = pos !== 'ALL' ? `/api/candidates/summary?position=${encodeURIComponent(pos)}` : '/api/candidates/summary';
+            const res = await fetch(url);
+            p4SummaryData = await res.json();
+
+            const countStatus = (st) => p4SummaryData.filter(c => (c.status || 'รอเรียกสัมภาษณ์') === st).length;
+
+            document.getElementById('p4TotalCandidates').innerText = `${p4SummaryData.length} คน`;
+            document.getElementById('p4TotalWaiting').innerText = `${countStatus('รอเรียกสัมภาษณ์')} คน`;
+            document.getElementById('p4TotalScheduled').innerText = `${countStatus('ส่งนัดหมายสัมภาษณ์แล้ว') + countStatus('นัดหมายสัมภาษณ์แล้ว')} คน`;
+            document.getElementById('p4TotalPassed').innerText = `${countStatus('ผ่านการสัมภาษณ์')} คน`;
+            document.getElementById('p4TotalReserved').innerText = `${countStatus('ตัวสำรอง')} คน`;
+            document.getElementById('p4TotalFailedInterview').innerText = `${countStatus('ไม่ผ่านสัมภาษณ์') + countStatus('ไม่ผ่านการคัดเลือก')} คน`;
+            document.getElementById('p4TotalProbation').innerText = `${countStatus('ทดลองงาน')} คน`;
+            document.getElementById('p4TotalPermanent').innerText = `${countStatus('พนักงานประจำ')} คน`;
+            document.getElementById('p4TotalFailedProbation').innerText = `${countStatus('ไม่ผ่านการทดลองงาน')} คน`;
+
+            renderPage4Table();
+        }
+
+        function renderPage4Table() {
+            const statusFilter = document.getElementById('p4StatusFilter').value;
+            const tbody = document.getElementById('p4SummaryTableBody');
+            tbody.innerHTML = '';
+
+            const filtered = p4SummaryData.filter(c => {
+                if (statusFilter === 'ALL') return true;
+                const cStatus = c.status || 'รอเรียกสัมภาษณ์';
+                if (statusFilter === 'ส่งนัดหมายสัมภาษณ์แล้ว') {
+                    return cStatus === 'ส่งนัดหมายสัมภาษณ์แล้ว' || cStatus === 'นัดหมายสัมภาษณ์แล้ว';
+                }
+                return cStatus === statusFilter;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="12" class="text-center p-6 text-slate-400">ไม่พบข้อมูล</td></tr>';
+                return;
+            }
+
+            let rowsHtml = '';
+            filtered.forEach(c => {
+                const status = c.status || 'รอเรียกสัมภาษณ์';
+                let badgeClass = 'bg-slate-100 text-slate-700';
+
+                if (status === 'พนักงานประจำ') badgeClass = 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200';
+                else if (status === 'ทดลองงาน') badgeClass = 'bg-indigo-100 text-indigo-800 font-bold border border-indigo-200';
+                else if (status === 'ผ่านการสัมภาษณ์') badgeClass = 'bg-green-100 text-green-800 font-bold';
+                else if (status === 'ตัวสำรอง') badgeClass = 'bg-purple-100 text-purple-800 font-bold';
+                else if (status === 'รอเรียกสัมภาษณ์') badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200 font-semibold';
+                else if (status === 'ส่งนัดหมายสัมภาษณ์แล้ว' || status === 'นัดหมายสัมภาษณ์แล้ว') badgeClass = 'bg-blue-100 text-blue-800 border border-blue-200 font-bold';
+                else if (status.includes('ไม่ผ่าน')) badgeClass = 'bg-rose-100 text-rose-800 font-bold';
+
+                const displayEmpId = c.employee_id ? `<br><span class="text-xs text-indigo-600 font-bold">[${c.employee_id}]</span>` : '';
+                const probationNotes = c.probation_notes || c.probation_comment || c.performance_comment || c.notes || '-';
+
+                let currentSalStr = '-';
+                if (status === 'พนักงานประจำ') {
+                    currentSalStr = (c.permanent_salary && Number(c.permanent_salary) > 0) 
+                        ? Number(c.permanent_salary).toLocaleString() + ' ฿' 
+                        : '-';
+                } else if (status === 'ทดลองงาน') {
+                    currentSalStr = (c.probation_salary && Number(c.probation_salary) > 0) 
+                        ? Number(c.probation_salary).toLocaleString() + ' ฿' 
+                        : '-';
+                } else {
+                    currentSalStr = '-';
+                }
+
+                rowsHtml += `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-100 text-xs">
+                        <td class="p-3 text-center font-bold">#${c.candidate_id}${displayEmpId}</td>
+                        <td class="p-3 font-semibold">${c.full_name}</td>
+                        <td class="p-3">${c.applied_position}</td>
+                        <td class="p-3 text-center font-bold text-indigo-600">${c.match_score || '0%'}</td>
+                        <td class="p-3 text-center font-bold">${c.interview_score ? Number(c.interview_score).toFixed(1) : '-'}</td>
+                        <td class="p-3 text-center font-bold text-emerald-600">${c.probation_score ? Number(c.probation_score).toFixed(1) : '-'}</td>
+                        <td class="p-3 text-right font-bold text-emerald-900">${currentSalStr}</td>
+                        <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full ${badgeClass}">${status}</span></td>
+                        <td class="p-3 text-center">${c.interview_date || '-'}</td>
+                        <td class="p-3 text-center font-semibold text-green-700">${c.reporting_date || '-'}</td>
+                        <td class="p-3 text-slate-600">${c.interview_comment || '-'}</td>
+                        <td class="p-3 text-slate-600">${probationNotes}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = rowsHtml;
+        }
+
+        function openAiModal(candidateId) {
+            const candidate = p1CandidateData.find(c => c.candidate_id === candidateId);
+            if (!candidate) return;
+
+            document.getElementById('modalCandName').innerText = `#${candidate.candidate_id} ${candidate.full_name}`;
+            document.getElementById('modalMatchScore').innerText = `AI Match: ${candidate.match_score || '0%'}`;
+            document.getElementById('modalFitAnalysis').innerText = candidate.fit_analysis || 'ไม่มีข้อมูลการวิเคราะห์';
+            document.getElementById('modalRecPos').innerText = candidate.recommended_position || 'ไม่มีตำแหน่งแนะนำเพิ่มเติม';
+
+            const docContainer = document.getElementById('modalDocLinks');
+            let docHtml = '';
+
+            const resumePath = getCorrectUrl(candidate.pdf_url || candidate.resume_url);
+            if (resumePath) {
+                docHtml += `<a href="${resumePath}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> ดู Resume</a>`;
+            } else {
+                docHtml += `<span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200"><i class="fa-solid fa-file-pdf"></i> ไม่มี Resume</span>`;
+            }
+
+            const portfolioPath = getCorrectUrl(candidate.portfolio_url || candidate.portfolio);
+            if (portfolioPath) {
+                docHtml += `<a href="${portfolioPath}" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-briefcase"></i> ดู Portfolio</a>`;
+            } else {
+                docHtml += `<span class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs flex items-center gap-1.5 border border-slate-200"><i class="fa-solid fa-briefcase"></i> ไม่มี Portfolio</span>`;
+            }
+
+            docContainer.innerHTML = docHtml;
+            document.getElementById('aiAnalysisModal').classList.remove('hidden');
+        }
+
+        function closeAiModal() {
+            document.getElementById('aiAnalysisModal').classList.add('hidden');
+        }
+
+        function closeReportingDateModal() {
+            document.getElementById('reportingDateModal').classList.add('hidden');
+            isModalActionFromSaveEval = false;
+        }
+
+        function printInterviewList() {
+            const posFilter = document.getElementById('p1PosFilter').value;
+            const statusFilter = document.getElementById('p1StatusFilter').value;
+
+            const candidatesToPrint = p1CandidateData.filter(c => {
+                if (statusFilter === 'ALL') return true;
+                return (c.status || 'รอเรียกสัมภาษณ์') === statusFilter;
+            });
+
+            if (candidatesToPrint.length === 0) {
+                alert("⚠️ ไม่พบรายชื่อผู้สมัครที่จะทำการสั่งพิมพ์");
+                return;
+            }
+
+            const posTitle = posFilter !== 'ALL' ? `ตำแหน่ง: ${posFilter}` : 'ทุกตำแหน่งงาน';
+            const dateStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            let rowsHtml = '';
+            candidatesToPrint.forEach((c, idx) => {
+                const scheduleInfo = c.interview_date 
+                    ? `วันที่ ${c.interview_date} (${c.interview_time || '-'} น.)<br><small style="color:#64748b;">${c.location || '-'}</small>` 
+                    : '<span style="color:#94a3b8;">ยังไม่กำหนดวันสัมภาษณ์</span>';
+
+                const fitAnalysisHtml = c.fit_analysis ? c.fit_analysis.replace(/\n/g, '<br>') : '-';
+                const recPosHtml = c.recommended_position ? c.recommended_position.replace(/\n/g, '<br>') : '-';
+
+                rowsHtml += `
+                    <tr>
+                        <td style="text-align: center; font-weight: bold;">${idx + 1}</td>
+                        <td style="text-align: center;">#${c.candidate_id}</td>
+                        <td><strong>${c.full_name}</strong></td>
+                        <td>${c.applied_position}</td>
+                        <td style="text-align: center; color: #4f46e5; font-weight: bold;">${c.match_score || '0%'}</td>
+                        <td style="font-size: 11px; line-height: 1.4; color: #334155;">${fitAnalysisHtml}</td>
+                        <td style="font-size: 11px; line-height: 1.4; color: #0f766e;">${recPosHtml}</td>
+                        <td>${scheduleInfo}</td>
+                        <td style="text-align: center;">${c.status || 'รอเรียกสัมภาษณ์'}</td>
+                    </tr>
+                `;
+            });
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="th">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>รายชื่อผู้สมัครที่มีสิทธิ์เข้ารับการสัมภาษณ์</title>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+                        body { font-family: 'Sarabun', sans-serif; padding: 20px; color: #1e293b; background: white; }
+                        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #1e293b; padding-bottom: 12px; }
+                        .header h2 { margin: 0; font-size: 22px; color: #0f172a; font-weight: bold; }
+                        .header p { margin: 4px 0 0 0; font-size: 13px; color: #64748b; }
+                        .meta-info { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 15px; font-weight: 600; background: #f8fafc; padding: 10px 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; table-layout: fixed; }
+                        th, td { border: 1px solid #cbd5e1; padding: 8px 8px; vertical-align: top; word-wrap: break-word; }
+                        th { background-color: #f1f5f9; color: #334155; font-weight: bold; text-align: left; }
+                        .footer { margin-top: 30px; display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; }
+                        .no-print-btn { margin-bottom: 20px; background: #4f46e5; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; font-family: 'Sarabun', sans-serif; }
+                        @media print { .no-print-btn { display: none !important; } body { padding: 0; } @page { size: landscape; margin: 10mm; } }
+                    </style>
+                </head>
+                <body>
+                    <button class="no-print-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> 🖨️ สั่งพิมพ์เอกสารนี้</button>
+                    <div class="header">
+                        <h2>รายชื่อผู้สมัครที่มีสิทธิ์เข้ารับการสัมภาษณ์</h2>
+                        <p>Smart HR-Recruitment Recommendation System</p>
+                    </div>
+                    <div class="meta-info">
+                        <span>📌 ${posTitle}</span>
+                        <span>📅 วันที่ออกเอกสาร: ${dateStr}</span>
+                        <span>👥 ผู้มีสิทธิ์สัมภาษณ์: ${candidatesToPrint.length} คน</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">ลำดับ</th>
+                                <th style="width: 55px; text-align: center;">รหัส ID</th>
+                                <th style="width: 130px;">ชื่อ-นามสกุล</th>
+                                <th style="width: 110px;">ตำแหน่งที่สมัคร</th>
+                                <th style="width: 65px; text-align: center;">AI Match</th>
+                                <th style="width: 280px;">ผลการวิเคราะห์</th>
+                                <th style="width: 140px;">ตำแหน่งแนะนำ</th>
+                                <th style="width: 140px;">วัน-เวลา & สถานที่สัมภาษณ์</th>
+                                <th style="width: 85px; text-align: center;">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function exportToCSV() {
+            let csv = '\uFEFF';
+            csv += 'ID,รหัสพนักงาน,ชื่อ-นามสกุล,ตำแหน่ง,AI Match,คะแนนสัมภาษณ์,คะแนนทดลองงาน,เงินเดือนปัจจุบัน,สถานะ,วันที่นัดสัมภาษณ์,วันเริ่มทดลองงาน,ข้อคิดเห็นจากการสัมภาษณ์,ความคิดเห็นเพิ่มเติมเกี่ยวกับผลงาน\n';
+            p4SummaryData.forEach(c => {
+                const status = c.status || 'รอเรียกสัมภาษณ์';
+                let currentSal = '-';
+                
+                if (status === 'พนักงานประจำ') {
+                    currentSal = (c.permanent_salary && Number(c.permanent_salary) > 0) ? c.permanent_salary : '-';
+                } else if (status === 'ทดลองงาน') {
+                    currentSal = (c.probation_salary && Number(c.probation_salary) > 0) ? c.probation_salary : '-';
+                } else {
+                    currentSal = '-';
+                }
+
+                const interviewComment = (c.interview_comment || '').replace(/"/g, '""');
+                const probationComment = (c.probation_notes || c.probation_comment || c.performance_comment || c.notes || '').replace(/"/g, '""');
+                csv += `"${c.candidate_id}","${c.employee_id || ''}","${c.full_name}","${c.applied_position}","${c.match_score || '0%'}","${c.interview_score || ''}","${c.probation_score || ''}","${currentSal}","${c.status}","${c.interview_date || ''}","${c.reporting_date || ''}","${interviewComment}","${probationComment}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `HR_Recruitment_Report_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+    </script>
+</body>
+</html>

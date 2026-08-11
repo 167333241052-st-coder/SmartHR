@@ -1,0 +1,213 @@
+<!-- โค้ดระบบรายงานตัวพนักงานใหม่ (แก้ไขป้องกันการกดซ้ำสมบูรณ์แบบ) -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ระบบรายงานตัวพนักงานใหม่</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-xl w-full bg-white rounded-2xl shadow-xl overflow-hidden" id="mainContainer">
+        
+        <!-- Loading State -->
+        <div id="loadingView" class="p-8 text-center">
+            <p class="text-slate-500 font-medium">กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...</p>
+        </div>
+
+        <!-- Access Denied / Already Reported View (กล่องแจ้งเตือนสิทธิ์หรือรายงานตัวซ้ำ) -->
+        <div id="deniedView" class="p-8 text-center hidden">
+            <div id="deniedIcon" class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✕</div>
+            <h2 id="deniedTitle" class="text-xl font-bold text-slate-800 mb-2">ไม่สามารถเข้าถึงได้</h2>
+            <p id="deniedMessage" class="text-slate-600 text-sm mb-6">หน้านี้เฉพาะผู้ผ่านการสัมภาษณ์เท่านั้น</p>
+        </div>
+
+        <!-- Onboarding Form (กรณีผ่านสัมภาษณ์และยังไม่ได้รายงานตัว) -->
+        <div id="formView" class="p-8 hidden">
+            <div class="border-b pb-4 mb-6">
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">ขั้นตอนที่ 1: ยืนยันการรายงานตัว</span>
+                <h1 class="text-2xl font-bold text-slate-800 mt-2">แบบฟอร์มรายงานตัวพนักงานใหม่</h1>
+                <p class="text-slate-500 text-sm mt-1">คุณ: <span id="candidateName" class="font-semibold text-slate-700"></span></p>
+                <p class="text-slate-500 text-sm">ตำแหน่ง: <span id="candidatePosition" class="font-semibold text-slate-700"></span></p>
+            </div>
+
+            <form id="onboardingForm" onsubmit="handleOnboardingSubmit(event)" class="space-y-4">
+                <fieldset id="formFields" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">เลขบัตรประชาชน</label>
+                        <input type="text" id="idCard" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="x-xxxx-xxxxx-xx-x">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">เบอร์โทรศัพท์ติดต่อ</label>
+                        <input type="tel" id="phone" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ธนาคาร (รับเงินเดือน)</label>
+                            <select id="bankName" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none">
+                                <option value="">-- เลือกธนาคาร --</option>
+                                <option value="กสิกรไทย">กสิกรไทย</option>
+                                <option value="ไทยพาณิชย์">ไทยพาณิชย์</option>
+                                <option value="กรุงเทพ">กรุงเทพ</option>
+                                <option value="กรุงไทย">กรุงไทย</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">เลขที่บัญชี</label>
+                            <input type="text" id="bankAccount" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่สะดวกเริ่มงาน</label>
+                        <input type="date" id="startDate" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none">
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="acceptOffer" required class="w-4 h-4 text-indigo-600 rounded">
+                            <span class="text-xs text-slate-600">ข้าพเจ้ายืนยันตอบรับเข้าทำงานและข้อมูลถูกต้อง</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg text-sm transition shadow-md mt-4">
+                        ยืนยันการรายงานตัวเข้าทำงาน
+                    </button>
+                </fieldset>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const candidateId = urlParams.get('candidate_id');
+
+        // 🔒 ตัวแปร Flag ป้องกันการกดซ้ำในระดับ Memory
+        let isSubmitting = false;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (!candidateId) {
+                showDenied("ไม่พบรหัสผู้สมัครในระบบ");
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/candidates/${candidateId}/onboarding-check`);
+                const data = await response.json();
+
+                document.getElementById('loadingView').classList.add('hidden');
+
+                const candidateStatus = data.status || (data.candidate && data.candidate.status);
+
+                // 1. ตรวจสอบว่าเคยรายงานตัวไปแล้วหรือไม่
+                if (data.already_reported || candidateStatus === 'ทดลองงาน') {
+                    showDenied(
+                        "คุณได้ทำการบันทึกข้อมูลรายงานตัวเข้าทำงานเรียบร้อยแล้ว ไม่สามารถรายงานตัวซ้ำได้",
+                        "รายงานตัวเรียบร้อยแล้ว",
+                        "✓",
+                        "bg-emerald-100 text-emerald-600"
+                    );
+                } 
+                // 2. เฉพาะผู้มีสถานะ "ผ่านสัมภาษณ์" เท่านั้น
+                else if (candidateStatus === 'ผ่านสัมภาษณ์' && data.eligible !== false) {
+                    document.getElementById('candidateName').innerText = data.candidate.name;
+                    document.getElementById('candidatePosition').innerText = data.candidate.position;
+                    document.getElementById('formView').classList.remove('hidden');
+                } 
+                // 3. กรณีไม่ได้ผ่านสัมภาษณ์
+                else {
+                    showDenied(
+                        "สิทธิ์การรายงานตัวนี้เฉพาะผู้ที่มีสถานะ \"ผ่านสัมภาษณ์\" เท่านั้น",
+                        "ไม่สามารถเข้ารายงานตัวได้",
+                        "✕",
+                        "bg-red-100 text-red-600"
+                    );
+                }
+            } catch (error) {
+                showDenied("เกิดข้อผิดพลาดในการเชื่อมต่อระบบ");
+            }
+        });
+
+        function showDenied(msg, title = "ไม่สามารถเข้าถึงได้", icon = "✕", colorClass = "bg-red-100 text-red-600") {
+            document.getElementById('loadingView').classList.add('hidden');
+            document.getElementById('formView').classList.add('hidden');
+
+            const iconEl = document.getElementById('deniedIcon');
+            iconEl.className = `w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold ${colorClass}`;
+            iconEl.innerText = icon;
+
+            document.getElementById('deniedTitle').innerText = title;
+            document.getElementById('deniedMessage').innerText = msg;
+            document.getElementById('deniedView').classList.remove('hidden');
+        }
+
+        async function handleOnboardingSubmit(event) {
+            event.preventDefault();
+
+            // 🔒 1. ตรวจสอบ Flag ป้องกันการยิง Request ซ้ำ
+            if (isSubmitting) return;
+            isSubmitting = true;
+
+            const submitBtn = document.getElementById('submitBtn');
+            const formFields = document.getElementById('formFields');
+
+            // 🔒 2. ปิดการใช้งานช่องกรอกข้อมูลและปุ่มกดทั้งหมดทันที
+            formFields.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            submitBtn.innerText = 'กำลังบันทึกข้อมูล...';
+
+            const payload = {
+                id_card_number: document.getElementById('idCard').value,
+                phone_number: document.getElementById('phone').value,
+                bank_name: document.getElementById('bankName').value,
+                bank_account_no: document.getElementById('bankAccount').value,
+                expected_start_date: document.getElementById('startDate').value,
+                accept_offer: document.getElementById('acceptOffer').checked,
+                status: 'ทดลองงาน'
+            };
+
+            try {
+                const res = await fetch(`/api/candidates/${candidateId}/report`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const resData = await res.json();
+
+                if (res.ok) {
+                    const dateMsg = resData.reporting_date ? `\nวันที่รายงานตัว: ${resData.reporting_date}` : '';
+                    alert(`🎉 บันทึกการรายงานตัวสำเร็จ!${dateMsg}\n\nคุณได้เข้าสู่สถานะ "ทดลองงาน" เรียบร้อยแล้ว`);
+                    
+                    // 🔒 3. สลับไปแสดงหน้าสำเร็จทันทีโดยไม่ต้องสั่ง reload() เพื่อไม่ให้มีโอกาสกดซ้ำ
+                    showDenied(
+                        "คุณได้ทำการบันทึกข้อมูลรายงานตัวเข้าทำงานเรียบร้อยแล้ว",
+                        "รายงานตัวสำเร็จเรียบร้อยแล้ว",
+                        "✓",
+                        "bg-emerald-100 text-emerald-600"
+                    );
+                } else {
+                    alert(resData.message || "เกิดข้อผิดพลาด หรือคุณอาจจะไม่มีสิทธิ์รายงานตัว");
+                    
+                    // ปลดล็อกคืนค่ากรณีส่งข้อมูลไม่สำเร็จ
+                    isSubmitting = false;
+                    formFields.disabled = false;
+                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    submitBtn.innerText = 'ยืนยันการรายงานตัวเข้าทำงาน';
+                }
+            } catch (error) {
+                alert("เกิดข้อผิดพลาดในการเชื่อมต่อระบบ");
+                
+                // ปลดล็อกคืนค่ากรณีเน็ตหลุด/การเชื่อมต่อมีปัญหา
+                isSubmitting = false;
+                formFields.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                submitBtn.innerText = 'ยืนยันการรายงานตัวเข้าทำงาน';
+            }
+        }
+    </script>
+</body>
+</html>

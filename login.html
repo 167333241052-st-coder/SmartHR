@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ HR Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Sarabun', sans-serif; } </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-6">
+        <div class="text-center space-y-2">
+            <div class="inline-flex p-4 bg-indigo-50 text-indigo-600 rounded-full mb-2">
+                <i class="fa-solid fa-user-shield text-3xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800">🔒 เข้าสู่ระบบ HR</h1>
+            <p class="text-xs text-slate-500">กรอก Username และ Password ชั่วคราวที่ได้รับจาก LINE OA</p>
+        </div>
+
+        <div id="loginError" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-red-500 text-base"></i>
+            <span id="loginErrorText">ข้อมูลเข้าสู่ระบบไม่ถูกต้อง</span>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Username</label>
+                <input type="text" id="username" required placeholder="เช่น hr_1234" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
+                <input type="password" id="password" required placeholder="รหัสผ่าน 6 หลัก" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+
+            <button type="submit" id="btnLogin" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
+            </button>
+        </form>
+    </div>
+
+    <script>
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnLogin');
+            const errorDiv = document.getElementById('loginError');
+            const errorText = document.getElementById('loginErrorText');
+
+            errorDiv.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> กำลังตรวจสอบ...';
+
+            // 1. ดึงค่าปลายทางจาก Query Parameter (?next=...) ถ้าไม่มีให้ไป /dashboard
+            const urlParams = new URLSearchParams(window.location.search);
+            const nextUrl = urlParams.get('next') || '/dashboard';
+
+            const payload = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value.trim()
+            };
+
+            try {
+                // 2. ยิงไปยัง API ล็อกอินเดิมของระบบ (/api/hr/login)
+                const res = await fetch('/api/hr/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok && data.status === 'success') {
+                    // 3. เมื่อล็อกอินสำเร็จ นำทางไปยังหน้าปลายทางทันที (เช่น /dashboard หรือ /jobs-management)
+                    window.location.href = nextUrl;
+                } else {
+                    errorText.innerText = data.detail || 'เข้าสู่ระบบไม่สำเร็จ';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (err) {
+                errorText.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย';
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ';
+            }
+        }
+    </script>
+</body>
+</html>
