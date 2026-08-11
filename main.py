@@ -27,7 +27,8 @@ from linebot.models import (
     MessageEvent, FileMessage, TextMessage, TextSendMessage, 
     FlexSendMessage, QuickReply, QuickReplyButton, MessageAction
 )
-
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 # =========================================================
 # Configuration & Initialization
 # =========================================================
@@ -182,7 +183,8 @@ def generate_hr_one_time_login(line_user_id: str) -> tuple:
     """สร้าง Username/Password ชั่วคราว อายุ 15 นาที สำหรับ HR"""
     username = f"hr_{secrets.randbelow(8999) + 1000}"
     password = ''.join(secrets.choice(string.digits) for _ in range(6))
-    expires_at = datetime.datetime.now() + datetime.timedelta(minutes=15)
+    from zoneinfo import ZoneInfo
+    expires_at = datetime.datetime.now(ZoneInfo("Asia/Bangkok")) + datetime.timedelta(minutes=15)
     
     conn = get_db_connection()
     try:
