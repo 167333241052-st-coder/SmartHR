@@ -183,7 +183,7 @@ def generate_hr_one_time_login(line_user_id: str) -> tuple:
     """สร้าง Username/Password ชั่วคราว อายุ 15 นาที สำหรับ HR"""
     username = f"hr_{secrets.randbelow(8999) + 1000}"
     password = ''.join(secrets.choice(string.digits) for _ in range(6))
-    expires_at = (datetime.now(ZoneInfo("Asia/Bangkok")) + timedelta(minutes=15)).replace(tzinfo=None)
+    expires_at = datetime.now() + timedelta(minutes=15)
     
     conn = get_db_connection()
     try:
