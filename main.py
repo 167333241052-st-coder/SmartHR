@@ -184,7 +184,7 @@ def generate_hr_one_time_login(line_user_id: str) -> tuple:
     username = f"hr_{secrets.randbelow(8999) + 1000}"
     password = ''.join(secrets.choice(string.digits) for _ in range(6))
     from zoneinfo import ZoneInfo
-    expires_at = datetime.datetime.now(ZoneInfo("Asia/Bangkok")) + datetime.timedelta(minutes=15)
+    expires_at = datetime.now(ZoneInfo("Asia/Bangkok")) + timedelta(minutes=15)
     
     conn = get_db_connection()
     try:
