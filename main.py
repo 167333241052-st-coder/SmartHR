@@ -2198,7 +2198,7 @@ def hr_login_api(data: HRLoginData, response: Response):
             cursor.execute("UPDATE hr_one_time_tokens SET is_used = TRUE WHERE token_id = %s", (token['token_id'],))
 
             session_token = secrets.token_hex(32)
-            expires_at = datetime.datetime.now() + datetime.timedelta(hours=12)
+            expires_at = datetime.now() + timedelta(hours=12)
 
             cursor.execute(
                 "INSERT INTO hr_sessions (session_token, line_user_id, expires_at) VALUES (%s, %s, %s)",
